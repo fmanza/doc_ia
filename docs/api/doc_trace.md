@@ -1,8 +1,8 @@
 ---
 arquetipo: "2"
 fuentes:
-  scripts/doc_trace.py: 1ba810758651
-  tests/test_doc_trace.py: 0ea6c1ffcc13
+  scripts/doc_trace.py: e15ea8d9ffb0
+  tests/test_doc_trace.py: 5ab241d5a5e7
 revisado: 2026-11-30
 ---
 # doc_trace
@@ -113,6 +113,8 @@ documentación puede mostrar el formato sin generar hallazgos. Nunca escribe en 
 | `take_baseline` | `take_baseline(origin, excluded=(), today=None, paths=DEFAULT_PATHS) -> OriginBaseline` | `HEAD`, rama (con HEAD desacoplado, la única rama local o remota que apunta a él — `_detached_ref`; si no es única, `HEAD`) y cambios pendientes dentro de `paths` y fuera de `excluded`. `baseline --ref` sobrescribe la rama | `OriginBaseline` |
 | `write_baseline` | `write_baseline(state_path, name, baseline) -> None` | Escribe la entrada del origen (con `rutas` si `paths` no es `(".",)`) y la versión de doc_ia; conserva los demás orígenes | — |
 | `stored_paths` | `stored_paths(entry) -> tuple[str, ...]` | `rutas` de la entrada de un origen, normalizadas y ordenadas | `()` si no hay alcance |
+| `origin_location` | `origin_location(root, name, entry) -> Path \| None` | Clon de un origen en el destino: `ruta` del baseline, `_staging/<nombre>` o el repositorio de `_staging/` cuyo remoto coincide con `url` | Ruta o `None` |
+| `origin_dirs` | `origin_dirs(root) -> tuple[Path, ...]` | Clones de todos los orígenes de `.ai/doc_state.json`; `drift` y `stamp` buscan en ellos las fuentes que no están bajo `--root` | Tupla |
 | `read_state` | `read_state(state_path) -> dict[str, Any]` | Lee `.ai/doc_state.json` | `{}` si no existe |
 | `changed_files` | `changed_files(origin, base, excluded=(), paths=DEFAULT_PATHS) -> list[OriginChange] \| None` | `git diff --name-status -z -M --relative <base> -- <paths>` + ficheros sin seguimiento en `paths` | Cambios ordenados o `None` si git falla |
 | `documentation_paths` | `documentation_paths(origin, docs_dir) -> tuple[str, ...]` | Artefactos de la documentación dentro del origen (`docs/`, `DOC_ARTIFACTS`) | Rutas POSIX relativas al origen |
@@ -159,7 +161,7 @@ documentación puede mostrar el formato sin generar hallazgos. Nunca escribe en 
 - `matrix`: Markdown a stdout o a `--output` (crea el directorio padre).
 - `baseline`: `.ai/doc_state.json` con `{"doc_ia": <versión>, "origenes": {<nombre>: {"commit",
   "rama", "sucio", "fecha"}}}`, `"url"` (desde 0.14.0: remoto `origin` sin credenciales, si lo
-  hay) y, solo con `--path`, `"rutas": [<pathspecs ordenados>]`;
+  hay), `"ruta"` (desde 0.14.1: carpeta del clon relativa a `--root`, si está dentro) y, solo con `--path`, `"rutas": [<pathspecs ordenados>]`;
   orígenes ordenados, UTF-8 y LF; código `0` (también sin git, con `commit: null`). Con
   `--path` imprime además `[doc_trace] <nombre>: alcance <rutas>`.
 - `changes`: tabla `| Cambio | Fichero | Lo citan (Evidencia) | Lo mencionan |` y listas de

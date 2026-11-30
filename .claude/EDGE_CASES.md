@@ -362,6 +362,21 @@
   `test_stamp_keeps_unmanaged_keys_and_archetype`.
 - **Sesión**: .ai/sessions/2026-11-11_hotfix_stamp_frontmatter/
 
+## [document-project] — Destino en red con worktrees de clones locales (RESUELTO, procedimiento)
+
+- **Síntoma** (2026-11-30): los destinos se movieron de `C:\Desarrollo\documentacion` a
+  `\\NEXUSx12c\…\documentacion`. Los worktrees de `_staging/` apuntaban a clones de
+  `C:\Desarrollo\git\…` (rutas absolutas en los dos sentidos): dejaron de funcionar y, aun
+  reparados (`git worktree repair`), solo servían en el equipo de una persona. Git rechazaba
+  además los repositorios por «dubious ownership» (propietario del recurso de red distinto).
+- **Tratamiento**: el origen CÓDIGO es un clon completo dentro del destino
+  (`glab repo clone` en `_staging/<nombre>` + `checkout --detach` del commit del baseline); otra
+  ref del mismo repositorio, worktree de ese clon. `safe.directory` por equipo. Migración:
+  `git -C <clon local> worktree remove` + clon. Nombre de carpeta distinto de un origen MATERIAL
+  salvo en mayúsculas (APDI: `_staging/APDI` y `_staging/apdi` coinciden en Windows).
+- **Coste**: clonar por SMB es lento (35 MB ≈ 3,5 min; checkout incluido).
+- **Sesión**: .ai/sessions/2026-11-30_exclusiones_procedencia/
+
 ## Histórico (MkDocs)
 
 Casos que solo se daban con MkDocs + Material. Desde el 2026-11-12 Zensical es el único generador

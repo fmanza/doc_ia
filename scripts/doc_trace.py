@@ -191,10 +191,23 @@ def linked_registers(page: Path) -> list[str]:
     return sorted(found)
 
 
-def _resolve_source(source: str, repo_root: Path) -> Path | None:
-    """Ruta absoluta de la fuente si está dentro del repositorio; ``None`` si sale de él."""
+def _resolve_source(source: str, repo_root: Path, fallbacks: tuple[Path, ...] = ()) -> Path | None:
+    """Ruta absoluta de la fuente si está dentro del repositorio; ``None`` si sale de él.
+
+    Si no existe bajo ``repo_root``, se busca en ``fallbacks`` (los clones de los orígenes del
+    destino, ``origin_dirs``): un destino puede citar el código relativo a su clon
+    (``socyalpro-gui/…``) y no a la raíz del destino (``_staging/socyalpro/…``).
+    """
     resolved = (repo_root / source).resolve()
-    return resolved if resolved.is_relative_to(repo_root.resolve()) else None
+    if not resolved.is_relative_to(repo_root.resolve()):
+        return None
+    if resolved.is_file():
+        return resolved
+    for base in fallbacks:
+        candidate = (base / source).resolve()
+        if candidate.is_relative_to(base.resolve()) and candidate.is_file():
+            return candidate
+    return resolved
 
 
 def _unmanaged_frontmatter(text: str) -> tuple[str, list[str]]:
@@ -240,6 +253,7 @@ def stamp_page(
     sources: list[str] | None = None,
     archetype: str | None = None,
     reviewed: str | None = None,
+    fallbacks: tuple[Path, ...] = (),
 ) -> PageMeta:
     """Recalcula las huellas de las fuentes y de los registros enlazados de ``page``.
 
@@ -258,7 +272,7 @@ def stamp_page(
         raise ValueError(f"{page}: sin fuentes (usa --source)")
     digests: dict[str, str] = {}
     for name in names:
-        resolved = _resolve_source(name, repo_root)
+        resolved = _resolve_source(name, repo_root, fallbacks)
         if resolved is None:
             raise ValueError(f"{page}: la fuente {name} está fuera del repositorio")
         if not resolved.is_file():
@@ -278,8 +292,14 @@ def stamp_page(
     return meta
 
 
-def check_drift(docs_dir: Path, repo_root: Path) -> list[DriftFinding]:
-    """Lista, en orden estable, las fuentes cuya huella ya no coincide."""
+def check_drift(
+    docs_dir: Path, repo_root: Path, fallbacks: tuple[Path, ...] = ()
+) -> list[DriftFinding]:
+    """Lista, en orden estable, las fuentes cuya huella ya no coincide.
+
+    ``fallbacks``: clones de los orígenes donde buscar las fuentes que no están bajo
+    ``repo_root`` (ver ``_resolve_source``).
+    """
     findings: list[DriftFinding] = []
     for page in sorted(docs_dir.rglob("*.md")):
         meta = read_page_meta(page)
@@ -296,7 +316,7 @@ def check_drift(docs_dir: Path, repo_root: Path) -> list[DriftFinding]:
         if meta is None:
             continue
         for source, stored in sorted(meta.sources.items()):
-            resolved = _resolve_source(source, repo_root)
+            resolved = _resolve_source(source, repo_root, fallbacks)
             if resolved is None:
                 findings.append(DriftFinding(page, source, "outside_repo"))
             elif not resolved.is_file():
@@ -486,7 +506,9 @@ class ChangeReport:
 # Artefactos que genera la propia documentación: si el destino está dentro del origen, sus
 # cambios no son cambios del código documentado.
 DOC_ARTIFACTS = (".ai", "_fuentes", "mkdocs.yml", "VER_DOCUMENTACION.md", "VIEW_DOCS.md")
-GIT_TIMEOUT = 60
+# Orígenes clonados en una carpeta de red: `ls-files --others` con pathspecs glob tarda >100 s
+# por SMB (VG, 2026-11-30); con 60 s `changes` caía al modo completo sin motivo real.
+GIT_TIMEOUT = 600
 DEFAULT_PATHS: tuple[str, ...] = (".",)
 EXAMPLE_LINK_RE = re.compile(r"\]\(([^)#\s]*examples/[^)#\s]+\.md)")
 EVIDENCE_MARKER = '??? note "Evidencia"'
@@ -658,8 +680,60 @@ def stored_paths(entry: Any) -> tuple[str, ...]:
     return tuple(sorted({_normalize_path(str(p)) for p in stored if str(p).strip()}))
 
 
-def write_baseline(state_path: Path, name: str, baseline: OriginBaseline) -> None:
-    """Guarda el baseline de un origen conservando los de los demás orígenes."""
+def origin_location(root: Path, name: str, entry: Any) -> Path | None:
+    """Carpeta del clon de un origen dentro del destino; ``None`` si no se encuentra.
+
+    Orden: ``ruta`` guardada por ``baseline`` (desde 0.14.1), ``_staging/<nombre>`` y, para
+    estados anteriores sin ``ruta``, el repositorio de ``_staging/`` cuyo remoto coincide con la
+    ``url`` guardada (APDI: el clon de ``apdi`` vive en ``_staging/apdi_src``).
+    """
+    data = entry if isinstance(entry, dict) else {}
+    stored = data.get("ruta")
+    if isinstance(stored, str) and stored and (root / stored).is_dir():
+        return root / stored
+    staging = root / "_staging"
+    # Solo si es un repositorio: en Windows `_staging/apdi` es también `_staging/APDI` (material).
+    if (staging / name / ".git").exists():
+        return staging / name
+    url = data.get("url")
+    if isinstance(url, str) and url and staging.is_dir():
+        wanted = _repo_key(url)
+        for candidate in sorted(p for p in staging.iterdir() if (p / ".git").exists()):
+            found = remote_url(candidate)
+            if found and _repo_key(found) == wanted:
+                return candidate
+    return None
+
+
+def _repo_key(url: str) -> str:
+    """Identidad de un repositorio sin protocolo, credenciales, ``.git`` ni barra final.
+
+    ``http://host/g/p.git``, ``https://user@host/g/p`` y ``git@host:g/p.git`` son el mismo
+    repositorio: un clon nuevo puede usar otro protocolo que el baseline.
+    """
+    key = public_url(url).strip().rstrip("/").removesuffix(".git")
+    key = re.sub(r"^[a-z][a-z0-9+.-]*://", "", key, flags=re.I)
+    key = re.sub(r"^[^@/]+@([^:/]+):", r"\1/", key)  # git@host:grupo/proyecto
+    host, _, path = key.partition("/")
+    return f"{host.lower()}/{path}"
+
+
+def origin_dirs(root: Path) -> tuple[Path, ...]:
+    """Clones de todos los orígenes registrados en ``.ai/doc_state.json`` del destino."""
+    origins = read_state(root / ".ai" / "doc_state.json").get("origenes")
+    if not isinstance(origins, dict):
+        return ()
+    found = (origin_location(root, n, e) for n, e in sorted(origins.items()))
+    return tuple(p for p in found if p is not None)
+
+
+def write_baseline(
+    state_path: Path, name: str, baseline: OriginBaseline, location: str | None = None
+) -> None:
+    """Guarda el baseline de un origen conservando los de los demás orígenes.
+
+    ``location``: ruta POSIX del clon relativa a la raíz del destino (``ruta``), si está dentro.
+    """
     stored = read_state(state_path).get("origenes")
     origins: dict[str, Any] = stored if isinstance(stored, dict) else {}
     entry: dict[str, Any] = {
@@ -672,6 +746,8 @@ def write_baseline(state_path: Path, name: str, baseline: OriginBaseline) -> Non
         entry["rutas"] = list(baseline.paths)
     if baseline.url:  # desde 0.14.0: la página «Fuentes y destino» enlaza el repositorio
         entry["url"] = baseline.url
+    if location:  # desde 0.14.1: dónde está el clon (provenance, drift, stamp)
+        entry["ruta"] = location
     origins[name] = entry
     state = {"doc_ia": _doc_ia_version(), "origenes": dict(sorted(origins.items()))}
     state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1168,7 +1244,7 @@ def _cmd_drift(args: argparse.Namespace) -> int:
     root: Path = args.root.resolve()
     # Por defecto, relativo a --root (destino externo), no a la raíz de doc_ia.
     docs: Path = (args.docs or root / "docs").resolve()
-    findings = check_drift(docs, root)
+    findings = check_drift(docs, root, origin_dirs(root))
     for f in findings:
         print(f"[doc_trace] {f.status:<12} {_rel(f.page, root)} ← {f.source}")
     if findings:
@@ -1180,6 +1256,7 @@ def _cmd_drift(args: argparse.Namespace) -> int:
 
 def _cmd_stamp(args: argparse.Namespace) -> int:
     root: Path = args.root.resolve()
+    fallbacks = origin_dirs(root)
     for page in args.pages:
         try:
             meta = stamp_page(
@@ -1188,6 +1265,7 @@ def _cmd_stamp(args: argparse.Namespace) -> int:
                 sources=args.source,
                 archetype=args.archetype,
                 reviewed=args.date,
+                fallbacks=fallbacks,
             )
         except (ValueError, OSError) as exc:
             print(f"[doc_trace] ERROR: {exc}", file=sys.stderr)
@@ -1313,7 +1391,9 @@ def _cmd_baseline(args: argparse.Namespace) -> int:
     )
     if args.ref and baseline.commit is not None:  # ref documentada explícita (worktree desacoplado)
         baseline = replace(baseline, branch=args.ref)
-    write_baseline(state, name, baseline)
+    root: Path = args.root.resolve()
+    location = origin.relative_to(root).as_posix() if origin.is_relative_to(root) else None
+    write_baseline(state, name, baseline, location if location != "." else None)
     if baseline.commit is None:
         print(f"[doc_trace] {name}: el origen no está bajo git; la próxima sesión será completa.")
         return 0

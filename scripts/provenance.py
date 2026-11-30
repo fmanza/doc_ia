@@ -40,6 +40,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 try:  # paquete (tests) o script suelto: scripts/ en sys.path también con «python -I»
     from scripts.doc_trace import (
+        origin_location,
         public_url,
         read_state,
         remote_url,
@@ -51,6 +52,7 @@ try:  # paquete (tests) o script suelto: scripts/ en sys.path también con «pyt
 except ModuleNotFoundError:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from doc_trace import (  # type: ignore[no-redef,import-not-found,unused-ignore]
+        origin_location,
         public_url,
         read_state,
         remote_url,
@@ -71,7 +73,7 @@ SOURCES = Path(".ai") / "sources.json"
 CAPTURES = Path(".ai") / "captures.json"
 STAGING_DIR = "_staging"
 COLLAPSE_FROM = 15  # listas de ficheros más largas, plegadas
-GIT_TIMEOUT = 30
+GIT_TIMEOUT = 600  # mismo margen que doc_trace: worktrees en carpetas de red (SMB)
 
 SECTION_RE = re.compile(r"^##\s+2\.\s*Or[ií]genes\b.*$", re.M | re.I)
 NEXT_SECTION_RE = re.compile(r"^##\s", re.M)
@@ -230,15 +232,24 @@ def declared_section(root: Path) -> list[str]:
     return lines
 
 
-def _top_dirs(root: Path, names: list[str]) -> dict[str, tuple[str, ...]]:
-    """Carpetas de primer nivel del worktree ``_staging/<origen>`` que no comparte otro origen.
+def code_locations(root: Path) -> dict[str, Path]:
+    """Clon de cada origen con baseline (``doc_trace.origin_location``): ``ruta`` guardada,
+    ``_staging/<origen>`` o el clon de ``_staging/`` cuyo remoto coincide con la URL."""
+    origins = read_state(root / STATE).get("origenes")
+    if not isinstance(origins, dict):
+        return {}
+    found = {n: origin_location(root, n, e) for n, e in origins.items()}
+    return {n: p for n, p in found.items() if p is not None}
+
+
+def _top_dirs(locations: dict[str, Path]) -> dict[str, tuple[str, ...]]:
+    """Carpetas de primer nivel del clon de cada origen que no comparte otro origen.
 
     Un destino con un solo repositorio suele citar el código sin prefijo (``socyalpro-gui/…``):
     esas carpetas identifican el origen sin ambigüedad.
     """
     dirs: dict[str, set[str]] = {}
-    for name in names:
-        worktree = root / STAGING_DIR / name
+    for name, worktree in locations.items():
         if worktree.is_dir():
             dirs[name] = {
                 d.name for d in worktree.iterdir() if d.is_dir() and not d.name.startswith(".")
@@ -276,7 +287,7 @@ def pages_using(
     """
     if not docs_dir.is_dir() or not names:
         return {n: () for n in names}
-    tops = _top_dirs(root, names) if root else {}
+    tops = _top_dirs({n: p for n, p in code_locations(root).items() if n in names}) if root else {}
     patterns: dict[str, re.Pattern[str]] = {}
     for n in names:
         options = [rf"(?:_staging/|_fuentes/)?{re.escape(n)}"] + [
@@ -311,15 +322,14 @@ def usage_block(name: str, pages: tuple[str, ...]) -> list[str]:
     return ["", f'??? note "Páginas que usan {name} ({len(pages)})"', "", *_indent(body)]
 
 
-def freshness(root: Path, name: str, commit: str, paths: tuple[str, ...]) -> str:
-    """Vigencia del commit documentado frente al worktree local ``_staging/<origen>``.
+def freshness(worktree: Path | None, commit: str, paths: tuple[str, ...]) -> str:
+    """Vigencia del commit documentado frente al clon local del origen (``code_locations``).
 
     Cuenta los commits posteriores al documentado en el alcance (sin red: lo que haya traído
     el último ``fetch``). Depende del estado local, así que ``--check`` puede cambiar al
     actualizar el worktree.
     """
-    worktree = root / STAGING_DIR / name
-    if not commit or not worktree.is_dir():
+    if not commit or worktree is None or not worktree.is_dir():
         return "—"
     spec = list(paths) if paths else ["."]
     count = _git(worktree, "rev-list", "--count", f"{commit}..HEAD", "--", *spec)
@@ -343,17 +353,14 @@ def code_section(root: Path, docs_dir: Path) -> list[str]:
         "|---|---|---|---|---|---|---|---|",
     ]
     usage = pages_using(docs_dir, sorted(origins), root)
+    locations = code_locations(root)
     scopes: list[str] = []
     for name, entry in sorted(origins.items()):
         if not isinstance(entry, dict):
             continue
         url = entry.get("url")
         if not isinstance(url, str) or not url:
-            url = (
-                remote_url(root / STAGING_DIR / name)
-                if (root / STAGING_DIR / name).is_dir()
-                else None
-            )
+            url = remote_url(locations[name]) if name in locations else None
         web = web_url(url) if url else None
         repo = f"[{cell(web)}]({web})" if web else (code(url) if url else "No registrado")
         commit = str(entry.get("commit") or "")
@@ -366,7 +373,7 @@ def code_section(root: Path, docs_dir: Path) -> list[str]:
         scope = "Repositorio completo" if not paths else f"{len(paths)} ruta(s)"
         branch = code(str(entry["rama"])) if entry.get("rama") else "—"
         date_ = cell(str(entry.get("fecha") or "—"))
-        fresh = freshness(root, name, commit, paths)
+        fresh = freshness(locations.get(name), commit, paths)
         used = usage_cell(usage[name])
         lines.append(
             f"| {code(name)} | {repo} | {commit_cell} | {branch} | {date_} | {scope} "

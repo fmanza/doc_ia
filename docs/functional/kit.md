@@ -3,7 +3,7 @@ arquetipo: "1"
 fuentes:
   .github/kit/MANIFEST.txt: a249e53596e2
   .github/prompts/bootstrap_ai_config.prompt.md: 3980f5a9561d
-  .github/prompts/document_project.prompt.md: f49e897e6d74
+  .github/prompts/document_project.prompt.md: 929ff83e5050
   .github/templates/kit/AGENTS.md: f9b80f0f102b
   .github/templates/kit/documentar.command.md: dd9b8ba79deb
   scripts/kit.py: ca479cf298ae

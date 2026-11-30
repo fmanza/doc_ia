@@ -3,18 +3,18 @@ arquetipo: "12"
 fuentes:
   .claude/settings.json.example: e1c10842aa20
   .github/kit/MANIFEST.txt: a249e53596e2
-  .github/prompts/document_project.prompt.md: f49e897e6d74
-  .github/templates/kit/documentar.prompt.template.md: 7a5e68ec4cdf
+  .github/prompts/document_project.prompt.md: 929ff83e5050
+  .github/templates/kit/documentar.prompt.template.md: 023e12c0ce9c
   .github/workflows/docs-zip-release.yml: d81dbefb1a67
   CLAUDE.md: a3b9618e246f
   hooks/sync_root_docs.py: 361a88369b99
   mkdocs.yml: b76b8aa87500
   mkdocs_hooks.py: e791e231c394
-  scripts/build_docs_zip.py: 31c263daed12
+  scripts/build_docs_zip.py: ab718cbe0621
   scripts/check_env.py: 43ef5cfdf4ae
   scripts/convert_to_md.py: e7e60518d96f
   scripts/db_trace.py: 4daf87380360
-  scripts/doc_trace.py: 1ba810758651
+  scripts/doc_trace.py: e15ea8d9ffb0
   scripts/kit.py: ca479cf298ae
   scripts/redact_secrets.py: 374cea424533
   scripts/snapshot_sources.py: de631e0dd279
@@ -33,7 +33,7 @@ línea de comandos, códigos de salida y eventos de build. La API interna de cad
 | Clave | Origen | Tipo | Por defecto | Descripción |
 |---|---|---|---|---|
 | `CUDA_VISIBLE_DEVICES` | `env` | cadena | `""` (lo fija `convert_to_md.py` al importarse si no existe) | Visibilidad de GPU para docling. `--device cpu` la fija a `""`; `--device cuda` la elimina; `--device auto` respeta un valor exportado por el usuario e ignora el que fija el propio módulo |
-| `project.version` | fichero `pyproject.toml` | cadena SemVer | `0.14.0` (valor actual) | Versión usada en el nombre del ZIP (`doc_ia-docs-{versión}.zip`) y en la release `docs-v{versión}` |
+| `project.version` | fichero `pyproject.toml` | cadena SemVer | `0.14.1` (valor actual) | Versión usada en el nombre del ZIP (`doc_ia-docs-{versión}.zip`) y en la release `docs-v{versión}` |
 | `site_dir` | fichero `mkdocs.yml` | ruta | `site` | Directorio de salida del build; `mkdocs_hooks.py` lo lee de la configuración. `build_docs_zip.py` usa `site/` fijo |
 | `use_directory_urls` | fichero `mkdocs.yml` | booleano | `false` | URLs `*.html`: el sitio y el ZIP se abren con doble clic en `index.html` (el plugin `offline` lo fuerza igualmente) |
 | `plugins: offline` | fichero `mkdocs.yml` | plugin | activo | Escribe el índice de búsqueda como JS (`search/search_index.js`; Zensical: `search.js`) para buscar desde `file://` |
@@ -312,6 +312,7 @@ Sin opciones. Copia `CHANGELOG.md` → `docs/changelog.md` y `CONTRIBUTING.md` �
 | `1` | `build_docs_zip.py` | `--no-build` sin `site/` existente | Ejecutar sin `--no-build` |
 | `1` | `build_docs_zip.py` | `site/` no se abre sin servidor: falta `index.html` o el índice de búsqueda en JS, script remoto o enlace a carpeta (hasta 20 líneas `- <página>: <problema>` por stderr) | Revisar `use_directory_urls: false`, el plugin `offline` y el shim local en `extra.polyfills` |
 | `≠ 0` (propagado) | `build_docs_zip.py` | El build del generador falla (p. ej. enlace roto con `--strict`) | Corregir los avisos del build |
+| `2` | `build_docs_zip.py` | Ejecutado desde `<destino>/.doc_ia/scripts/` (plantilla del kit, no el pipeline del destino) | Ejecutar `scripts/build_docs_zip.py` del destino o crearlo adaptando la plantilla (Paso B1) |
 | `2` | `build_docs_zip.py` | Opción desconocida, p. ej. `--builder` (retirada en 0.13.0: Zensical es el único generador) | Quitar la opción |
 | `2` | `build_docs_zip.py`, `convert_to_md.py`, `start-server.py` | Opción desconocida o valor fuera de `choices` (argparse) | Revisar la sinopsis del §2 |
 | `0` | `check_env.py` | Herramientas obligatorias presentes (con o sin avisos de opcionales) | — |
@@ -381,7 +382,7 @@ Sin opciones. Copia `CHANGELOG.md` → `docs/changelog.md` y `CONTRIBUTING.md` �
 | Ficheros `<origen>/md/**/*.md` | Fichero de salida | `scripts/convert_to_md.py::output_path` | Estructura reflejada del origen; frontmatter opcional con `--metadata` |
 | `llms.txt` | Fichero de salida publicado en la raíz del sitio | `scripts/doc_trace.py::build_llms_txt` | Índice para agentes IA ([llmstxt.org](https://llmstxt.org/)): un `##` por sección del `nav` y un enlace por página |
 | Matriz de trazabilidad | Fichero de salida (Markdown) | `scripts/doc_trace.py::build_matrix` | Criterios y tests por página, tests citados inexistentes y tests sin criterio |
-| `.ai/doc_state.json` | Fichero de estado del destino (JSON, versionado) | `scripts/doc_trace.py::write_baseline` | `doc_ia` (versión) y `origenes.<nombre>`: `commit`, `rama`, `sucio`, `fecha`, `url` (remoto sin credenciales, desde 0.14.0) y, solo con alcance `--path`, `rutas` |
+| `.ai/doc_state.json` | Fichero de estado del destino (JSON, versionado) | `scripts/doc_trace.py::write_baseline` | `doc_ia` (versión) y `origenes.<nombre>`: `commit`, `rama`, `sucio`, `fecha`, `url` (remoto sin credenciales, desde 0.14.0), `ruta` (carpeta del clon dentro del destino, desde 0.14.1) y, solo con alcance `--path`, `rutas` |
 | `.ai/exclusions.toml` | Exclusiones persistentes del destino (TOML, versionado) | `scripts/exclusions.py::write_rules` | Tablas `[[excluir]]` con `origen`, `patron`, `motivo`, `desde` |
 | `docs/fuentes.md` | Página generada «Fuentes y destino» | `scripts/provenance.py::build_page` | 7 secciones: destino, orígenes declarados, repositorios, material, capturas, exclusiones, regeneración |
 | `.ai/sources.json` | Manifiesto de orígenes del destino (JSON) | `scripts/snapshot_sources.py::write_manifest` | `doc_ia` (versión) y `fuentes.<nombre>`: `origen`, `incluir`, `ficheros`, `historial`, `sincronizado` (ver §6) |

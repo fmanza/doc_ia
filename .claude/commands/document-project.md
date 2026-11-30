@@ -63,7 +63,8 @@ Ejemplo de detención: "Campo 'Destino' vacío → preguntar: ¿escribo en `docs
 - Ejecutar el flujo por fases del Documentation Generator (Fases 0-6; Fase 7 solo opt-in)
 - **Fase 0-pre** si algún origen no es una carpeta local de trabajo: traerlo a
   `<raíz destino>/_staging/<nombre>/` (MATERIAL con `scripts/snapshot_sources.py add` + `sync`;
-  CÓDIGO remoto con `git fetch` + `git worktree add --detach … origin/<ref>`) y trabajar solo
+  CÓDIGO remoto con clon completo en `_staging/<nombre>` —`glab repo clone` + `checkout --detach
+  origin/<ref>`—, nunca un clon del disco local del usuario) y trabajar solo
   sobre esa copia — ver `document_project.prompt.md` § Fase 0-pre
 - **Versión vigente**: la indica el usuario; un documento reestructurado (otro nombre u otra
   ubicación) sustituye al anterior aunque su versión sea menor → `snapshot_sources.py replace`
@@ -477,7 +478,7 @@ Normativa de referencia: no detectada → Arquetipo 8 omitido.
 - **"`redact_secrets.py` encuentra credenciales"** → se redactan en `_fuentes/`; avisar al usuario de que el documento original las sigue conteniendo (recomendar rotarlas)
 - **"Una captura del origen WEB muestra datos personales reales"** → no se publica; se repite con datos ficticios o se excluye (`.claude/EDGE_CASES.md` § Origen WEB)
 - **"La versión desplegada en el entorno no es la Ref del código"** → aviso en INVENTARIO y ficha `COB-WEB`; nunca se elige una sin preguntar
-- **"El clon del repositorio está desfasado"** → `git fetch` + worktree desacoplado en `_staging/`; nunca `pull` en el clon del usuario sin confirmación (`.claude/EDGE_CASES.md` § Orígenes remotos)
+- **"El clon del repositorio está desfasado"** → `git -C _staging/<nombre> fetch` + `checkout --detach origin/<ref>`; nunca `pull` en un clon del usuario. Un worktree en `_staging/` de un clon local (`C:\…`) se migra a clon completo en el destino (`.claude/EDGE_CASES.md` § Orígenes remotos)
 
 ## Referencias
 

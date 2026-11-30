@@ -2,7 +2,7 @@
 arquetipo: "2"
 fuentes:
   .github/DOCUMENTATION_STANDARD.md: 19a66007b81d
-  .github/agents/documentation-generator.agent.md: 22ca82e90e83
+  .github/agents/documentation-generator.agent.md: 56b144739c69
   .github/prompts/example_doc.prompt.md: 6041f616e0c3
   .github/prompts/user_manual_doc.prompt.md: 3ae26288bdb1
   mkdocs.yml: b76b8aa87500

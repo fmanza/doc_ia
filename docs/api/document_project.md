@@ -1,9 +1,9 @@
 ---
 arquetipo: "2"
 fuentes:
-  .claude/commands/document-project.md: 2ce1b9417964
-  .github/agents/documentation-generator.agent.md: 22ca82e90e83
-  .github/prompts/document_project.prompt.md: f49e897e6d74
+  .claude/commands/document-project.md: 71aed29c06ef
+  .github/agents/documentation-generator.agent.md: 56b144739c69
+  .github/prompts/document_project.prompt.md: 929ff83e5050
   .github/templates/kit/AGENTS.md: f9b80f0f102b
   .github/templates/kit/documentar.command.md: dd9b8ba79deb
   mkdocs.yml: b76b8aa87500

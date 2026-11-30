@@ -82,9 +82,35 @@ sin prefijo), `bd_calidad` 18 (tablas importadas). Vigencia ✅ en los tres repo
   de su commit (las rutas antiguas ya no existen: el rollback de destinos no es útil).
 - `python -m build`: no instalado en el entorno (doc_ia no se distribuye como paquete).
 
-## Pendiente
+## Después de v0.14.0 (para v0.14.1)
 
-- Merge `develop` → `main`, tag `v0.14.0` y push (pasos separados, con confirmación).
+| Cambio | Detalle |
+|---|---|
+| Hotfix `build_docs_zip.py` del kit | `589f321`: la copia de `.doc_ia/scripts/` se niega (exit 2) en lugar de construir doc_ia |
+| Clones en el destino | Fase 0-pre: clon completo en `_staging/<nombre>` (no worktree de un clon en `C:`). Migrados 7 repositorios de UFV, VG, RACS y APDI (`kuniv_evaluados`, worktree del clon de NEXUS); `changes` en 0 en todos |
+| Límite de tiempo de git | `doc_trace`/`provenance` 600 s: `ls-files --others` con globs tardaba 104 s por SMB (VG) |
+| Destinos | `/documentar` de UFV, APDI, RACS y VG con 0.14.0; VG: `COB-INTEG`, fila de integraciones en el mapa y exclusión de `passwords_admin_versiones.md` |
+
+Revisión de los avisos de los agentes:
+
+| Aviso | Resultado |
+|---|---|
+| `kit.py sync` sobrescribió `documentar.md` de RACS | No es un fallo: el fichero no estaba editado (huella = registro) y el cambio venía de la plantilla (`5fd6ce0`, generador Zensical); se informó como `ACTUALIZADO` |
+| `provenance` sin clon de APDI | Corregido: `baseline` guarda `ruta`; `origin_location` (`ruta`, `_staging/<origen>` solo si es git, remoto igual a `url` sin protocolo) → APDI «✅ Al día», 22 páginas |
+| `drift --root .` con fuentes relativas al clon | Corregido: `drift`/`stamp` buscan en los clones de los orígenes → APDI de 377 falsos a 0. Precedencia del destino si la ruta existe en ambos (VG `.gitignore`) |
+
+Texto original de los avisos: `kit.py sync` sobrescribió el lanzador
+`documentar.md` de RACS sin conflicto visible; `provenance.py` no encuentra el clon cuando su
+carpeta no se llama como el origen (APDI: `_staging/apdi_src`); `drift` en destinos que citan
+rutas del origen necesita `--root <clon>`.
 - Aplicar `kit.py sync` en los destinos y generar `docs/fuentes.md` + nav (Fase 0b y CIERRE del próximo `/documentar`, o a petición).
 - Commits en los 4 destinos (prompts + `sources.json`).
 - SharePoint de solo lectura sin OneDrive (`m365` + Graph, registro en Entra ID): aplazado.
+
+## Cierre de versión — v0.14.1 (2026-11-30)
+
+- Commits: `589f321` (kit build_docs_zip), `18581ac` (clones en el destino + límite de tiempo de
+  git), `58fd2b9` (localización del clon) + `release: v0.14.1`.
+- ZIP `doc_ia-docs-0.14.1.zip` (3.03 MB, SHA256 `e59261d8…15347`). Kit: 55 ficheros.
+- Compatibilidad: `doc_state.json` gana `ruta` opcional; versión de parche (no fuerza modo
+  completo en los destinos).
