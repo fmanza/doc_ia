@@ -3,7 +3,7 @@ arquetipo: "2"
 fuentes:
   mkdocs.yml: b76b8aa87500
   mkdocs_hooks.py: e791e231c394
-  pyproject.toml: 0c6470d4c52b
+  pyproject.toml: 7a470b162a46
   scripts/build_docs_zip.py: ab718cbe0621
   tests/test_build_docs_zip.py: d7843422670a
   tests/test_offline_assets.py: 43bbc625fb8e

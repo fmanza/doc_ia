@@ -5,6 +5,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer]
 
 ## [Unreleased]
 
+## [0.14.1] — 2026-11-30
+
 ### Changed
 
 - Fase 0-pre de `/document-project`: el origen CÓDIGO remoto es un clon completo dentro del

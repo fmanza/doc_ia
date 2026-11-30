@@ -106,3 +106,11 @@ rutas del origen necesita `--root <clon>`.
 - Aplicar `kit.py sync` en los destinos y generar `docs/fuentes.md` + nav (Fase 0b y CIERRE del próximo `/documentar`, o a petición).
 - Commits en los 4 destinos (prompts + `sources.json`).
 - SharePoint de solo lectura sin OneDrive (`m365` + Graph, registro en Entra ID): aplazado.
+
+## Cierre de versión — v0.14.1 (2026-11-30)
+
+- Commits: `589f321` (kit build_docs_zip), `18581ac` (clones en el destino + límite de tiempo de
+  git), `58fd2b9` (localización del clon) + `release: v0.14.1`.
+- ZIP `doc_ia-docs-0.14.1.zip` (3.03 MB, SHA256 `e59261d8…15347`). Kit: 55 ficheros.
+- Compatibilidad: `doc_state.json` gana `ruta` opcional; versión de parche (no fuerza modo
+  completo en los destinos).
