@@ -14,7 +14,7 @@ fuentes:
   scripts/check_env.py: 43ef5cfdf4ae
   scripts/convert_to_md.py: e7e60518d96f
   scripts/db_trace.py: 4daf87380360
-  scripts/doc_trace.py: acf2a62c0f44
+  scripts/doc_trace.py: e15ea8d9ffb0
   scripts/kit.py: ca479cf298ae
   scripts/redact_secrets.py: 374cea424533
   scripts/snapshot_sources.py: de631e0dd279
@@ -382,7 +382,7 @@ Sin opciones. Copia `CHANGELOG.md` → `docs/changelog.md` y `CONTRIBUTING.md` �
 | Ficheros `<origen>/md/**/*.md` | Fichero de salida | `scripts/convert_to_md.py::output_path` | Estructura reflejada del origen; frontmatter opcional con `--metadata` |
 | `llms.txt` | Fichero de salida publicado en la raíz del sitio | `scripts/doc_trace.py::build_llms_txt` | Índice para agentes IA ([llmstxt.org](https://llmstxt.org/)): un `##` por sección del `nav` y un enlace por página |
 | Matriz de trazabilidad | Fichero de salida (Markdown) | `scripts/doc_trace.py::build_matrix` | Criterios y tests por página, tests citados inexistentes y tests sin criterio |
-| `.ai/doc_state.json` | Fichero de estado del destino (JSON, versionado) | `scripts/doc_trace.py::write_baseline` | `doc_ia` (versión) y `origenes.<nombre>`: `commit`, `rama`, `sucio`, `fecha`, `url` (remoto sin credenciales, desde 0.14.0) y, solo con alcance `--path`, `rutas` |
+| `.ai/doc_state.json` | Fichero de estado del destino (JSON, versionado) | `scripts/doc_trace.py::write_baseline` | `doc_ia` (versión) y `origenes.<nombre>`: `commit`, `rama`, `sucio`, `fecha`, `url` (remoto sin credenciales, desde 0.14.0), `ruta` (carpeta del clon dentro del destino, desde 0.14.1) y, solo con alcance `--path`, `rutas` |
 | `.ai/exclusions.toml` | Exclusiones persistentes del destino (TOML, versionado) | `scripts/exclusions.py::write_rules` | Tablas `[[excluir]]` con `origen`, `patron`, `motivo`, `desde` |
 | `docs/fuentes.md` | Página generada «Fuentes y destino» | `scripts/provenance.py::build_page` | 7 secciones: destino, orígenes declarados, repositorios, material, capturas, exclusiones, regeneración |
 | `.ai/sources.json` | Manifiesto de orígenes del destino (JSON) | `scripts/snapshot_sources.py::write_manifest` | `doc_ia` (versión) y `fuentes.<nombre>`: `origen`, `incluir`, `ficheros`, `historial`, `sincronizado` (ver §6) |

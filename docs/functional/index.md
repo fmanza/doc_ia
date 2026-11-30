@@ -7,7 +7,7 @@ fuentes:
   docs/functional/check_env.md: 15e6ca51e9e7
   docs/functional/convert_to_md.md: 7328fd37ca63
   docs/functional/db_trace.md: fba94d1e09e8
-  docs/functional/doc_trace.md: 13f5a92f1613
+  docs/functional/doc_trace.md: d522ccd7b70c
   docs/functional/document_project.md: 92d65b9c9f6f
   docs/functional/kit.md: f1ca64115005
   docs/functional/origin_types.md: 73f314558634

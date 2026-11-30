@@ -867,3 +867,67 @@ def test_git_timeout_allows_origins_on_network_shares() -> None:
 
     assert doc_trace.GIT_TIMEOUT >= 300
     assert provenance.GIT_TIMEOUT >= 300
+
+
+# --- clon del origen dentro del destino (ruta, origin_location, fuentes relativas al clon) ---
+
+
+def _dest_with_clone(tmp_path: Path, folder: str = "apdi_src") -> tuple[Path, Path]:
+    dest = tmp_path / "APDI"
+    (dest / "docs").mkdir(parents=True)
+    clone = dest / "_staging" / folder
+    (clone / "src").mkdir(parents=True)
+    (clone / "src" / "A.java").write_text("a\n", encoding="utf-8")
+    _git(clone, "init", "-q", "-b", "dev")
+    _git(clone, "remote", "add", "origin", "https://gitlab.example.com/cm/apdi.git")
+    _git(clone, "add", "-A")
+    _git(clone, "commit", "-q", "-m", "init")
+    return dest, clone
+
+
+def test_baseline_stores_clone_location_inside_destination(tmp_path: Path) -> None:
+    dest, clone = _dest_with_clone(tmp_path)
+    assert main(["--root", str(dest), "baseline", "--origin", str(clone), "--name", "apdi"]) == 0
+    entry = _origins_state(dest)["apdi"]
+    assert entry["ruta"] == "_staging/apdi_src"
+    assert doc_trace.origin_location(dest, "apdi", entry) == dest / "_staging" / "apdi_src"
+
+
+def test_origin_location_finds_clone_by_url_without_ruta(tmp_path: Path) -> None:
+    dest, clone = _dest_with_clone(tmp_path)
+    (dest / "_staging" / "APDI_material").mkdir()  # carpeta de material: no es git
+    entry = {"commit": "x", "url": "https://gitlab.example.com/cm/apdi.git"}
+    assert doc_trace.origin_location(dest, "apdi", entry) == clone
+    assert doc_trace.origin_location(dest, "otro", {"url": "https://x/y.git"}) is None
+
+
+def test_drift_and_stamp_resolve_sources_relative_to_the_clone(tmp_path: Path) -> None:
+    dest, clone = _dest_with_clone(tmp_path)
+    main(["--root", str(dest), "baseline", "--origin", str(clone), "--name", "apdi"])
+    page = dest / "docs" / "a.md"
+    page.write_text("# A\n", encoding="utf-8")
+    stamp = ["--root", str(dest), "stamp", str(page), "--source", "src/A.java"]
+    assert main(stamp) == 0  # src/A.java no está bajo la raíz del destino, sí bajo el clon
+    assert main(["--root", str(dest), "drift"]) == 0
+    (clone / "src" / "A.java").write_text("b\n", encoding="utf-8")
+    assert main(["--root", str(dest), "drift"]) == 1
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://gitlab.example.com/cm/apdi.git",
+        "https://user:tok@GitLab.example.com/cm/apdi/",
+        "git@gitlab.example.com:cm/apdi.git",
+    ],
+)
+def test_origin_location_matches_url_across_protocols(tmp_path: Path, url: str) -> None:
+    dest, clone = _dest_with_clone(tmp_path)  # remoto https://gitlab.example.com/cm/apdi.git
+    assert doc_trace.origin_location(dest, "apdi", {"url": url}) == clone
+
+
+def test_origin_location_skips_material_folder_with_same_name(tmp_path: Path) -> None:
+    dest, clone = _dest_with_clone(tmp_path)
+    (dest / "_staging" / "apdi").mkdir()  # material (en Windows, `APDI` es la misma carpeta)
+    entry = {"url": "http://gitlab.example.com/cm/apdi.git"}
+    assert doc_trace.origin_location(dest, "apdi", entry) == clone

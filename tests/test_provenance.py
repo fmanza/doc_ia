@@ -250,6 +250,8 @@ def test_usage_detects_unprefixed_code_captures_and_imported_db_pages(tmp_path: 
     (root / "_staging" / "socyalpro" / "socyalpro-gui").mkdir(parents=True)
     (root / "_staging" / "legacy" / "socyalpro-gui").mkdir(parents=True)  # compartida: no vale
     (root / "_staging" / "legacy" / "legacy-core").mkdir(parents=True)
+    for clone in ("socyalpro", "legacy"):  # origin_location solo acepta repositorios
+        (root / "_staging" / clone / ".git").mkdir()
     _write_json(
         root / "_fuentes" / "bd_calidad" / "catalog.json",
         {"objects": [{"name": "MVG_EXP", "path": "tables/mvg-exp.md"}]},
@@ -276,3 +278,31 @@ def test_usage_detects_unprefixed_code_captures_and_imported_db_pages(tmp_path: 
     assert "| Usado en | 2 página(s) |" in page  # captura + tabla importada
     assert "    - [bd/tables/mvg-exp.md](bd/tables/mvg-exp.md)" in page
     assert "    - [manual/alta.md](manual/alta.md)" in page
+
+
+def test_freshness_and_usage_find_clone_with_another_folder_name(tmp_path: Path) -> None:
+    import subprocess  # noqa: PLC0415
+
+    root = _dest(tmp_path)
+    clone = root / "_staging" / "socyal_src"  # no se llama como el origen
+    (clone / "socyalpro-mvg").mkdir(parents=True)
+    (clone / "socyalpro-mvg" / "A.java").write_text("a\n", encoding="utf-8")
+
+    def git(*args: str) -> str:
+        cmd = ["git", "-C", str(clone), "-c", "user.name=t", "-c", "user.email=t@t", *args]
+        return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
+
+    git("init", "-q", "-b", "dev")
+    git("add", "-A")
+    git("commit", "-q", "-m", "a")
+    state = json.loads((root / ".ai" / "doc_state.json").read_text(encoding="utf-8"))
+    state["origenes"]["socyalpro"].update(
+        commit=git("rev-parse", "HEAD"), ruta="_staging/socyal_src"
+    )
+    state["origenes"]["socyalpro"]["rutas"] = ["socyalpro-mvg"]
+    _write_json(root / ".ai" / "doc_state.json", state)
+    (root / "docs" / "mvg.md").write_text(
+        "---\nfuentes:\n  socyalpro-mvg/A.java: abc\n---\n# MVG\n", encoding="utf-8"
+    )
+    row = next(x for x in build_page(root).splitlines() if x.startswith("| `socyalpro`"))
+    assert "✅ Al día" in row and row.endswith("| 1 página(s) |")

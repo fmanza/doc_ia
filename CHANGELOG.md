@@ -15,6 +15,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer]
 
 ### Fixed
 
+- `doc_trace.py baseline` guarda `ruta` (carpeta del clon en el destino) y `origin_location`
+  localiza el clon de cada origen (`ruta`, `_staging/<origen>` o remoto igual a `url`).
+  `provenance.py` ya da «Vigencia» y «Usado en» aunque el clon no se llame como el origen
+  (APDI: `_staging/apdi_src`), y `drift`/`stamp` con `--root` en el destino encuentran las
+  fuentes citadas relativas al clon (antes 377 «missing» falsos en APDI).
 - `doc_trace.py` y `provenance.py`: límite de tiempo de git de 60 s / 30 s a 600 s. Con el clon en
   una carpeta de red, `ls-files --others` con pathspecs glob tardaba 104 s y `changes` caía al
   modo completo sin motivo real. Detectado en VG.

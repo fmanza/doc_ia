@@ -3,7 +3,7 @@ arquetipo: "1"
 fuentes:
   .github/prompts/document_project.prompt.md: 929ff83e5050
   scripts/db_trace.py: 4daf87380360
-  scripts/doc_trace.py: acf2a62c0f44
+  scripts/doc_trace.py: e15ea8d9ffb0
   scripts/exclusions.py: b01405d7cfc6
   scripts/kit.py: ca479cf298ae
   scripts/snapshot_sources.py: de631e0dd279

@@ -2,10 +2,10 @@
 arquetipo: "1"
 fuentes:
   .github/prompts/document_project.prompt.md: 929ff83e5050
-  scripts/doc_trace.py: acf2a62c0f44
-  scripts/provenance.py: c7ca12230ca0
+  scripts/doc_trace.py: e15ea8d9ffb0
+  scripts/provenance.py: 87b692303ab1
   scripts/redact_secrets.py: 374cea424533
-  tests/test_provenance.py: cf5eb7a06593
+  tests/test_provenance.py: 0c0e4d9a4716
 revisado: 2026-11-30
 ---
 # Fuentes y Destino
@@ -103,7 +103,9 @@ página tiene siete secciones fijas:
 - **Wiki**: con `baseline` en el CIERRE aparece en §3 como un repositorio más; sin él, solo en §2.
 - **Origen sin páginas que lo citen**: «Ninguna página»; el RESUMEN lo menciona (fuente
   declarada que no sostiene nada, o citas que faltan).
-- **Sin worktree `_staging/<origen>`**: vigencia «—».
+- **Clon con otro nombre** (APDI: `_staging/apdi_src` para el origen `apdi`): se localiza por la
+  `ruta` del baseline o por la URL del remoto.
+- **Sin clon localizable**: vigencia «—».
 
 ## 7. Criterios de Aceptación
 

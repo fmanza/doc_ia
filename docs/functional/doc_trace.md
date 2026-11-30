@@ -1,7 +1,7 @@
 ---
 arquetipo: "1"
 fuentes:
-  scripts/doc_trace.py: acf2a62c0f44
+  scripts/doc_trace.py: e15ea8d9ffb0
 decisiones:
   ../decisiones/doctrace_decisiones.md: 1cc61611500e
 revisado: 2026-11-30
@@ -149,6 +149,12 @@ criterios y el índice para agentes IA se ejecutan como operaciones independient
   termina con código 3 para que la sesión sea completa.
 
 ### Casos especiales
+
+- **Fuentes citadas relativas al clon del código** (`socyalpro-gui/…` en vez de
+  `_staging/socyalpro/…`): `drift` y `stamp` con `--root` en el destino las buscan también en
+  los clones de los orígenes (`ruta` del baseline, `_staging/<origen>` o remoto igual a `url`).
+  Si la misma ruta existe en el destino y en el clon (p. ej. `.gitignore`), gana el destino: en
+  ese caso, `drift`/`stamp` con `--root <clon> --docs <destino>/docs`.
 
 - **Rutas excluidas de forma persistente** (`.ai/exclusions.toml`): sus cambios no cuentan
   como pendientes en el baseline ni como cambios en el modo incremental (ver

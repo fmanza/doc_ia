@@ -91,7 +91,15 @@ sin prefijo), `bd_calidad` 18 (tablas importadas). Vigencia ✅ en los tres repo
 | Límite de tiempo de git | `doc_trace`/`provenance` 600 s: `ls-files --others` con globs tardaba 104 s por SMB (VG) |
 | Destinos | `/documentar` de UFV, APDI, RACS y VG con 0.14.0; VG: `COB-INTEG`, fila de integraciones en el mapa y exclusión de `passwords_admin_versiones.md` |
 
-Avisos de los agentes sin tratar todavía: `kit.py sync` sobrescribió el lanzador
+Revisión de los avisos de los agentes:
+
+| Aviso | Resultado |
+|---|---|
+| `kit.py sync` sobrescribió `documentar.md` de RACS | No es un fallo: el fichero no estaba editado (huella = registro) y el cambio venía de la plantilla (`5fd6ce0`, generador Zensical); se informó como `ACTUALIZADO` |
+| `provenance` sin clon de APDI | Corregido: `baseline` guarda `ruta`; `origin_location` (`ruta`, `_staging/<origen>` solo si es git, remoto igual a `url` sin protocolo) → APDI «✅ Al día», 22 páginas |
+| `drift --root .` con fuentes relativas al clon | Corregido: `drift`/`stamp` buscan en los clones de los orígenes → APDI de 377 falsos a 0. Precedencia del destino si la ruta existe en ambos (VG `.gitignore`) |
+
+Texto original de los avisos: `kit.py sync` sobrescribió el lanzador
 `documentar.md` de RACS sin conflicto visible; `provenance.py` no encuentra el clon cuando su
 carpeta no se llama como el origen (APDI: `_staging/apdi_src`); `drift` en destinos que citan
 rutas del origen necesita `--root <clon>`.

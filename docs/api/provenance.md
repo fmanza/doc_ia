@@ -1,9 +1,9 @@
 ---
 arquetipo: "2"
 fuentes:
-  scripts/doc_trace.py: acf2a62c0f44
-  scripts/provenance.py: c7ca12230ca0
-  tests/test_provenance.py: cf5eb7a06593
+  scripts/doc_trace.py: e15ea8d9ffb0
+  scripts/provenance.py: 87b692303ab1
+  tests/test_provenance.py: 0c0e4d9a4716
 revisado: 2026-11-30
 ---
 # provenance
@@ -47,7 +47,8 @@ dan acceso (`e`, `token`, `access_token`, `private_token`, `sig`, `sv`, `se`, `s
 | `web_url` | `web_url(url) -> str \| None` | URL navegable de un remoto (https o `git@host:ruta`), sin `.git` | URL o `None` |
 | `commit_url` | `commit_url(web, commit) -> str \| None` | Enlace al commit en GitLab (`/-/commit/`) o GitHub (`/commit/`) | URL o `None` |
 | `pages_using` | `pages_using(docs_dir, names, root=None) -> dict[str, tuple[str, ...]]` | Páginas (POSIX, relativas a `docs/`) que usan cada origen: zona de citas con `<n>/`, `_staging/<n>/`, `_fuentes/<n>/` o una carpeta de primer nivel exclusiva de `_staging/<n>` (`_top_dirs`); capturas `assets/manual/<n>/`; páginas cuyo final de ruta coincide con un `path` de `_fuentes/<n>/catalog.json` (`_imported_db_pages`). Excluye `fuentes.md` | Mapa |
-| `freshness` | `freshness(root, name, commit, paths) -> str` | `git rev-list --count <commit>..HEAD -- <alcance>` en `_staging/<name>`: «✅ Al día», «⚠️ N commit(s) posteriores en el alcance» o «—» | Texto |
+| `code_locations` | `code_locations(root) -> dict[str, Path]` | Clon de cada origen con baseline (`doc_trace.origin_location`) | Mapa |
+| `freshness` | `freshness(worktree, commit, paths) -> str` | `git rev-list --count <commit>..HEAD -- <alcance>` en el clon del origen: «✅ Al día», «⚠️ N commit(s) posteriores en el alcance» o «—» | Texto |
 | `default_output` | `default_output(root) -> Path` | `<docs_dir>/fuentes.md` (`docs_dir` de `mkdocs.yml`) | Ruta |
 | `main` | `main(argv=None) -> int` | CLI | Código de salida |
 
@@ -75,7 +76,7 @@ dan acceso (`e`, `token`, `access_token`, `private_token`, `sig`, `sv`, `se`, `s
 | Prompt de instancia sin «## 2. Orígenes» | §2 «No aplica» |
 | Origen de código sin `url` | Remoto de `_staging/<origen>` o «No registrado» |
 | Baseline con `sucio: true` | «(con cambios sin confirmar)» junto al commit |
-| Sin worktree `_staging/<origen>` o commit desconocido para el worktree | Vigencia «—» |
+| Sin clon localizable (`ruta`, `_staging/<origen>` ni remoto igual a `url`) o commit desconocido en él | Vigencia «—» |
 | Origen sin citas | «Ninguna página» y sin lista plegada |
 | 15 ficheros o más en un origen | Tabla plegada en `??? note "Ficheros (N)"` |
 
