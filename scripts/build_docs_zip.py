@@ -33,6 +33,7 @@ from pathlib import Path
 from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
+KIT_DIR = ".doc_ia"  # copia del kit en un destino (scripts/kit.py)
 SITE_DIR = ROOT / "site"
 PYPROJECT = ROOT / "pyproject.toml"
 ZIP_PREFIX = "doc_ia-docs"
@@ -252,6 +253,17 @@ def main() -> None:
         help="Directory for the output ZIP (default: dist/)",
     )
     args = parser.parse_args()
+
+    if ROOT.name == KIT_DIR:
+        # Copia del kit en un destino: es la plantilla del Paso B1, no el pipeline del destino.
+        print(
+            "[build_docs_zip] ERROR: este build_docs_zip.py es la plantilla del kit "
+            f"({KIT_DIR}/scripts/); construiría doc_ia, no el destino. Ejecuta el "
+            "scripts/build_docs_zip.py del destino o, si falta, créalo adaptando esta plantilla "
+            "(document_project.prompt.md, Paso B1).",
+            file=sys.stderr,
+        )
+        sys.exit(2)
 
     if not args.no_build:
         _build(args.strict)

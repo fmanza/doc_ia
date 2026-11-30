@@ -3,8 +3,8 @@ arquetipo: "1"
 fuentes:
   mkdocs.yml: b76b8aa87500
   mkdocs_hooks.py: e791e231c394
-  scripts/build_docs_zip.py: 31c263daed12
-  tests/test_build_docs_zip.py: 7ff11dbdb21d
+  scripts/build_docs_zip.py: ab718cbe0621
+  tests/test_build_docs_zip.py: d7843422670a
   tests/test_docs_conformance.py: 7416646e6217
   tests/test_mermaid_assets.py: 8aa97921d45f
   tests/test_offline_assets.py: 43bbc625fb8e

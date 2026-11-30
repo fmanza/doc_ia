@@ -386,3 +386,17 @@ def test_latest_and_versioned_zip_have_same_bytes(tmp_path: Path) -> None:
     hook_again = latest.read_bytes()
     mkdocs_hooks.on_post_build({"site_dir": str(root / "site")})
     assert latest.read_bytes() == hook_again
+
+
+def test_kit_copy_refuses_to_build_doc_ia_instead_of_the_destination(tmp_path: Path) -> None:
+    """La copia en <destino>/.doc_ia/scripts/ es la plantilla del Paso B1: no debe construir."""
+    script = tmp_path / "UFV" / ".doc_ia" / "scripts" / "build_docs_zip.py"
+    script.parent.mkdir(parents=True)
+    shutil.copyfile(Path(__file__).resolve().parents[1] / "scripts" / "build_docs_zip.py", script)
+    result = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 2
+    assert "plantilla del kit" in result.stderr
+    assert "scripts/build_docs_zip.py del destino" in result.stderr
+    assert not (tmp_path / "UFV" / ".doc_ia" / "site").exists()

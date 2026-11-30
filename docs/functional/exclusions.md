@@ -1,7 +1,7 @@
 ---
 arquetipo: "1"
 fuentes:
-  .github/prompts/document_project.prompt.md: f49e897e6d74
+  .github/prompts/document_project.prompt.md: c8d1768fc40b
   scripts/db_trace.py: 4daf87380360
   scripts/doc_trace.py: 1ba810758651
   scripts/exclusions.py: b01405d7cfc6

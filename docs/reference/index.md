@@ -3,14 +3,14 @@ arquetipo: "12"
 fuentes:
   .claude/settings.json.example: e1c10842aa20
   .github/kit/MANIFEST.txt: a249e53596e2
-  .github/prompts/document_project.prompt.md: f49e897e6d74
+  .github/prompts/document_project.prompt.md: c8d1768fc40b
   .github/templates/kit/documentar.prompt.template.md: 7a5e68ec4cdf
   .github/workflows/docs-zip-release.yml: d81dbefb1a67
   CLAUDE.md: a3b9618e246f
   hooks/sync_root_docs.py: 361a88369b99
   mkdocs.yml: b76b8aa87500
   mkdocs_hooks.py: e791e231c394
-  scripts/build_docs_zip.py: 31c263daed12
+  scripts/build_docs_zip.py: ab718cbe0621
   scripts/check_env.py: 43ef5cfdf4ae
   scripts/convert_to_md.py: e7e60518d96f
   scripts/db_trace.py: 4daf87380360
@@ -312,6 +312,7 @@ Sin opciones. Copia `CHANGELOG.md` → `docs/changelog.md` y `CONTRIBUTING.md` �
 | `1` | `build_docs_zip.py` | `--no-build` sin `site/` existente | Ejecutar sin `--no-build` |
 | `1` | `build_docs_zip.py` | `site/` no se abre sin servidor: falta `index.html` o el índice de búsqueda en JS, script remoto o enlace a carpeta (hasta 20 líneas `- <página>: <problema>` por stderr) | Revisar `use_directory_urls: false`, el plugin `offline` y el shim local en `extra.polyfills` |
 | `≠ 0` (propagado) | `build_docs_zip.py` | El build del generador falla (p. ej. enlace roto con `--strict`) | Corregir los avisos del build |
+| `2` | `build_docs_zip.py` | Ejecutado desde `<destino>/.doc_ia/scripts/` (plantilla del kit, no el pipeline del destino) | Ejecutar `scripts/build_docs_zip.py` del destino o crearlo adaptando la plantilla (Paso B1) |
 | `2` | `build_docs_zip.py` | Opción desconocida, p. ej. `--builder` (retirada en 0.13.0: Zensical es el único generador) | Quitar la opción |
 | `2` | `build_docs_zip.py`, `convert_to_md.py`, `start-server.py` | Opción desconocida o valor fuera de `choices` (argparse) | Revisar la sinopsis del §2 |
 | `0` | `check_env.py` | Herramientas obligatorias presentes (con o sin avisos de opcionales) | — |

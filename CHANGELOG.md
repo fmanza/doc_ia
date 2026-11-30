@@ -5,6 +5,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer]
 
 ## [Unreleased]
 
+### Fixed
+
+- `build_docs_zip.py`: la copia del kit (`<destino>/.doc_ia/scripts/`) construía doc_ia en lugar
+  del destino y fallaba con `FileNotFoundError` (`.doc_ia/hooks/sync_root_docs.py`). Ahora se
+  niega con código 2 e indica usar el `scripts/build_docs_zip.py` del destino o crearlo a partir
+  de esta plantilla (Paso B1). Detectado en el CIERRE de UFV.
+
 ## [0.14.0] — 2026-11-30
 
 ### Added

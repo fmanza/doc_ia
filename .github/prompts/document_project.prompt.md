@@ -605,7 +605,8 @@ Fase 6 — Revisión final: Markdown, enlaces relativos, sintaxis y conformidad 
          + `decisions` si hay `docs/decisiones/` (exit 0; las fichas Pendiente no cuentan).
          Con origen WEB: `web_captures.py --root <raíz destino> check` (exit 0).
 Fase 7 — Verificación de build (solo con --verify-build): `python -m zensical build --strict` a
-         través del pipeline (`python scripts/build_docs_zip.py`) + lectura del HTML. Sin pipeline:
+         través del pipeline (`python scripts/build_docs_zip.py` DEL DESTINO; el de
+         `.doc_ia/scripts/` es la plantilla del Paso B1 y se niega con exit 2) + lectura del HTML. Sin pipeline:
          `python -m zensical build --strict`, advirtiendo de que no hay ZIP latest ni sincronización.
 Fase 7b — downloads.md (SIEMPRE obligatorio — no condicional)
          Crear o actualizar `docs/downloads.md` en el destino según la variante:
