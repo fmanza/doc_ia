@@ -5,6 +5,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer]
 
 ## [Unreleased]
 
+## [0.14.0] — 2026-11-30
+
 ### Added
 
 - `exclusions.py` (nuevo): exclusiones persistentes de los orígenes en `.ai/exclusions.toml`

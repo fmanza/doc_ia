@@ -68,9 +68,23 @@ sin prefijo), `bd_calidad` 18 (tablas importadas). Vigencia ✅ en los tres repo
 - Página generada contra UFV y VG reales (scratchpad, no publicada).
 - `kit.py sync --dry-run` en los 4 destinos: sin conflictos.
 
+## Cierre de versión — v0.14.0 (2026-11-30)
+
+- Commits: `714ce35` (feat) + `release: v0.14.0`. Destinos: APDI `7362928`, RACS `77060f5`,
+  UFV `dbb6cb9`, VG `c946427`.
+- Versión 0.14.0 en `pyproject.toml`, `.ai/product.md`, `VER_DOCUMENTACION.md`, descargas,
+  referencia y ejemplos (kit: 55 ficheros). ZIP `doc_ia-docs-0.14.0.zip` (3.02 MB,
+  SHA256 `a9c01eac…14732`).
+- Sin cambios incompatibles: `doc_state.json` gana `url` opcional; `.ai/exclusions.toml` y
+  `docs/fuentes.md` son nuevos y opcionales. `doc_ia` 0.13 → 0.14 cambia la versión menor:
+  la próxima sesión incremental de cada destino pasa a modo completo (regla de `changes`).
+- Rollback: `git revert` del commit de release y de `714ce35`; en los destinos, `git revert`
+  de su commit (las rutas antiguas ya no existen: el rollback de destinos no es útil).
+- `python -m build`: no instalado en el entorno (doc_ia no se distribuye como paquete).
+
 ## Pendiente
 
-- Versión (`release: v0.14.0`) — paso separado.
+- Merge `develop` → `main`, tag `v0.14.0` y push (pasos separados, con confirmación).
 - Aplicar `kit.py sync` en los destinos y generar `docs/fuentes.md` + nav (Fase 0b y CIERRE del próximo `/documentar`, o a petición).
 - Commits en los 4 destinos (prompts + `sources.json`).
 - SharePoint de solo lectura sin OneDrive (`m365` + Graph, registro en Entra ID): aplazado.
