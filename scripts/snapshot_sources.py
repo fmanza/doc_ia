@@ -20,12 +20,17 @@ Formas de origen admitidas (siempre rutas del sistema de ficheros; no accede a l
 SharePoint y OneDrive se leen a través de la biblioteca sincronizada en local (cliente de
 OneDrive); los repositorios remotos se obtienen con git/glab antes de usar este script.
 
+Las exclusiones persistentes del destino (``.ai/exclusions.toml``, ``scripts/exclusions.py``)
+se aplican en ``sync``: un fichero excluido no se copia y, si ya estaba, se da de baja.
+
 Subcomandos:
 
   add      Declara (o actualiza) un origen en el manifiesto, sin copiar nada.
   replace  Sustituye un origen por un documento **reestructurado** (otro nombre o ubicación) que
            indica el usuario: manda aunque su versión sea menor. Conserva el historial
            («sustituido») y retira ``_staging/<nombre>/``. Exit 0 · 2 error.
+  relocate Cambia la **ubicación** de un origen cuyo contenido no cambia (carpeta movida):
+           conserva huellas y versiones, registra «reubicado». Exit 0 · 2 error.
   sync     Copia los orígenes declarados que hayan cambiado y actualiza el manifiesto.
            ``--dry-run`` solo informa. Exit 0 sin cambios · 1 con cambios · 2 error.
   list     Muestra los orígenes declarados, su versión y sus ficheros.
@@ -55,6 +60,17 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
+
+try:  # paquete (tests) o script suelto: scripts/ en sys.path también con «python -I»
+    from scripts.exclusions import ExclusionError, is_excluded, load_rules, patterns_for
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from exclusions import (  # type: ignore[no-redef,import-not-found,unused-ignore]
+        ExclusionError,
+        is_excluded,
+        load_rules,
+        patterns_for,
+    )
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -138,14 +154,21 @@ def _skipped(rel: Path) -> bool:
     return any(fnmatch.fnmatch(rel.name, pattern) for pattern in SKIP_FILES)
 
 
-def resolve_directory(folder: Path, include: tuple[str, ...]) -> list[Resolved]:
-    """Ficheros de una carpeta (recursivo), filtrados por ``include`` si se indica."""
+def resolve_directory(
+    folder: Path, include: tuple[str, ...], exclude: tuple[str, ...] = ()
+) -> list[Resolved]:
+    """Ficheros de una carpeta (recursivo), filtrados por ``include`` y sin los excluidos.
+
+    ``exclude`` son los patrones persistentes de ``.ai/exclusions.toml`` para este origen.
+    """
     resolved: list[Resolved] = []
     for path in sorted(folder.rglob("*")):
         rel = path.relative_to(folder)
         if not path.is_file() or _skipped(rel):
             continue
         posix = rel.as_posix()
+        if is_excluded(posix, exclude):
+            continue
         if include and not any(
             fnmatch.fnmatch(rel.name, g) or fnmatch.fnmatch(posix, g) for g in include
         ):
@@ -154,7 +177,9 @@ def resolve_directory(folder: Path, include: tuple[str, ...]) -> list[Resolved]:
     return resolved
 
 
-def resolve(spec: str, include: tuple[str, ...] = ()) -> list[Resolved]:
+def resolve(
+    spec: str, include: tuple[str, ...] = (), exclude: tuple[str, ...] = ()
+) -> list[Resolved]:
     """Ficheros que aporta un origen declarado."""
     path = Path(spec)
     if VERSION_TOKEN in spec:
@@ -162,7 +187,7 @@ def resolve(spec: str, include: tuple[str, ...] = ()) -> list[Resolved]:
     if path.is_file():
         return [Resolved(path, path.name)]
     if path.is_dir():
-        return resolve_directory(path, include)
+        return resolve_directory(path, include, exclude)
     raise SnapshotError(f"el origen no existe o no es legible: {spec}")
 
 
@@ -257,6 +282,37 @@ def replace_source(
     return previous
 
 
+def relocate_source(data: dict[str, Any], name: str, spec: str, today: str) -> str:
+    """Cambia la **ubicación** de un origen cuyo contenido no ha cambiado (carpeta movida).
+
+    A diferencia de ``replace``, conserva ``ficheros`` (huellas, versiones) e ``incluir``: el
+    siguiente ``sync`` compara contra las huellas registradas y solo informa de lo que de verdad
+    cambió. Actualiza la ruta de origen de cada fichero que sigue existiendo en la nueva
+    ubicación y registra un evento ``reubicado``. Devuelve el origen anterior.
+    """
+    sources: dict[str, Any] = data["fuentes"]
+    if name not in sources:
+        raise SnapshotError(f"origen no declarado: {name} (usa `add`)")
+    entry: dict[str, Any] = sources[name]
+    previous = str(entry.get("origen", ""))
+    if previous == spec:
+        raise SnapshotError(f"«{name}» ya apunta a ese origen")
+    if (VERSION_TOKEN in spec) != (VERSION_TOKEN in previous):
+        raise SnapshotError("relocate no cambia la forma del origen ({ver}); usa `replace`")
+    include = tuple(str(g) for g in entry.get("incluir", []))
+    resolved = resolve(spec, include)  # la nueva ubicación debe existir y ser legible
+    files: dict[str, Any] = entry.get("ficheros", {})
+    for item in resolved:
+        record = files.get(item.rel)
+        if isinstance(record, dict):
+            record["origen"] = str(item.source)
+    entry.setdefault("historial", []).append(
+        {"fecha": today, "cambio": "reubicado", "origen_anterior": previous, "origen": spec}
+    )
+    entry["origen"] = spec
+    return previous
+
+
 # --- sincronización ---
 
 
@@ -277,7 +333,8 @@ def sync_source(
     """Copia a ``_staging/<nombre>/`` los ficheros nuevos o cambiados y retira los eliminados."""
     spec = str(entry.get("origen", ""))
     include = tuple(str(g) for g in entry.get("incluir", []))
-    resolved = resolve(spec, include)
+    exclude = patterns_for(load_rules(root), name)
+    resolved = [r for r in resolve(spec, include, exclude) if not is_excluded(r.rel, exclude)]
     staging = root / STAGING_DIR / name
     known: dict[str, Any] = entry.setdefault("ficheros", {})
     history: list[dict[str, Any]] = entry.setdefault("historial", [])
@@ -375,6 +432,17 @@ def _cmd_replace(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_relocate(args: argparse.Namespace) -> int:
+    path = _manifest_path(args)
+    data = read_manifest(path)
+    today = args.date or date.today().isoformat()
+    previous = relocate_source(data, args.name, args.source, today)
+    write_manifest(path, data)
+    print(f"[snapshot] «{args.name}»: {previous} → {args.source} (reubicado, {today}).")
+    print("[snapshot] Ejecuta `sync --dry-run` para confirmar que el contenido no ha cambiado.")
+    return 0
+
+
 def _cmd_sync(args: argparse.Namespace) -> int:
     root: Path = args.root.resolve()
     path = _manifest_path(args)
@@ -393,7 +461,7 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     for name in names:
         try:
             changes = sync_source(root, name, sources[name], today, args.dry_run)
-        except (SnapshotError, OSError) as exc:  # un origen caído no frena a los demás
+        except (SnapshotError, ExclusionError, OSError) as exc:  # un origen caído no para el resto
             failed.append(name)
             print(f"[snapshot] ERROR en {name}: {exc}", file=sys.stderr)
             continue
@@ -447,6 +515,15 @@ def _parser() -> argparse.ArgumentParser:
     rep.add_argument("--date", help="Fecha del historial YYYY-MM-DD (por defecto, hoy).")
     rep.set_defaults(func=_cmd_replace)
 
+    rel = sub.add_parser(
+        "relocate",
+        help="Cambia la ubicación de un origen sin cambiar su contenido (conserva las huellas).",
+    )
+    rel.add_argument("name", help="Nombre del origen ya declarado.")
+    rel.add_argument("source", help="Nueva ubicación (misma forma: fichero, carpeta o {ver}).")
+    rel.add_argument("--date", help="Fecha del historial YYYY-MM-DD (por defecto, hoy).")
+    rel.set_defaults(func=_cmd_relocate)
+
     sync = sub.add_parser("sync", help="Copia los orígenes cambiados a _staging/.")
     sync.add_argument("names", nargs="*", help="Orígenes a sincronizar (por defecto, todos).")
     sync.add_argument("--dry-run", action="store_true", help="Solo informa; no copia.")
@@ -462,7 +539,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         code: int = args.func(args)
-    except (SnapshotError, OSError) as exc:
+    except (SnapshotError, ExclusionError, OSError) as exc:
         print(f"[snapshot] ERROR: {exc}", file=sys.stderr)
         return 2
     return code

@@ -57,6 +57,26 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
+try:  # paquete (tests) o script suelto: scripts/ en sys.path también con «python -I»
+    from scripts.exclusions import (
+        ExclusionError,
+        format_rules,
+        is_excluded,
+        load_rules,
+        patterns_for,
+        rules_for,
+    )
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from exclusions import (  # type: ignore[no-redef,import-not-found,unused-ignore]
+        ExclusionError,
+        format_rules,
+        is_excluded,
+        load_rules,
+        patterns_for,
+        rules_for,
+    )
+
 ROOT = Path(__file__).resolve().parent.parent
 
 HASH_LENGTH = 12
@@ -443,6 +463,7 @@ class OriginBaseline:
     dirty: bool
     date: str
     paths: tuple[str, ...] = (".",)
+    url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -516,11 +537,13 @@ def changed_files(
     base: str,
     excluded: tuple[str, ...] = (),
     paths: tuple[str, ...] = DEFAULT_PATHS,
+    patterns: tuple[str, ...] = (),
 ) -> list[OriginChange] | None:
     """Cambios del árbol de trabajo frente a ``base`` (confirmados, pendientes y sin seguimiento).
 
     Rutas relativas al origen aunque sea una subcarpeta del repositorio. ``paths`` son pathspecs
-    de git relativos al origen (alcance transversal). ``None`` si git falla.
+    de git relativos al origen (alcance transversal). ``patterns`` son las exclusiones
+    persistentes del origen (``.ai/exclusions.toml``). ``None`` si git falla.
     """
     spec = paths or DEFAULT_PATHS
     diff = _git(origin, "diff", "--name-status", "-z", "-M", "--relative", base, "--", *spec)
@@ -542,11 +565,12 @@ def changed_files(
             changes.append(OriginChange(kind, fields[i + 1]))
             i += 2
     changes += [OriginChange("A", p) for p in untracked.decode("utf-8").split("\0") if p]
+
+    def _out(path: str) -> bool:
+        return _is_excluded(path, excluded) or is_excluded(path, patterns)
+
     kept = [
-        c
-        for c in changes
-        if not _is_excluded(c.path, excluded)
-        or (c.old_path is not None and not _is_excluded(c.old_path, excluded))
+        c for c in changes if not _out(c.path) or (c.old_path is not None and not _out(c.old_path))
     ]
     return sorted(kept, key=lambda c: (c.path, c.kind))
 
@@ -568,13 +592,37 @@ def _detached_ref(origin: Path) -> str | None:
     return refs[0] if len(refs) == 1 else None
 
 
+USERINFO_RE = re.compile(r"^([a-z][a-z0-9+.-]*://)[^/@\s]*@", re.I)
+
+
+def public_url(url: str) -> str:
+    """URL de un remoto sin credenciales (``https://user:token@host/…`` → ``https://host/…``)."""
+    return USERINFO_RE.sub(r"\1", url.strip())
+
+
+def remote_url(origin: Path) -> str | None:
+    """URL pública del remoto ``origin`` (o del único remoto); ``None`` si no hay remoto."""
+    out = _git(origin, "remote")
+    remotes = out.decode().split() if out else []
+    if not remotes:
+        return None
+    name = "origin" if "origin" in remotes else remotes[0] if len(remotes) == 1 else None
+    url = _git(origin, "remote", "get-url", name) if name else None
+    return public_url(url.decode()) if url and url.strip() else None
+
+
 def take_baseline(
     origin: Path,
     excluded: tuple[str, ...] = (),
     today: str | None = None,
     paths: tuple[str, ...] = DEFAULT_PATHS,
+    patterns: tuple[str, ...] = (),
 ) -> OriginBaseline:
-    """Commit, rama y si hay cambios sin confirmar (fuera de ``excluded``) en el alcance."""
+    """Commit, rama, URL del remoto y si hay cambios sin confirmar en el alcance.
+
+    Los cambios en ``excluded`` (artefactos de documentación) o que encajan en ``patterns``
+    (exclusiones persistentes) no cuentan como pendientes.
+    """
     day = today or date.today().isoformat()
     spec = tuple(sorted(paths)) if paths else DEFAULT_PATHS
     head = _git(origin, "rev-parse", "HEAD")
@@ -587,8 +635,8 @@ def take_baseline(
         branch == "HEAD"
     ):  # desacoplado (p. ej. worktree en origin/<ref>): la única ref que apunta aquí
         branch = _detached_ref(origin) or branch
-    pending = changed_files(origin, "HEAD", excluded, spec)
-    return OriginBaseline(commit, branch, bool(pending), day, spec)
+    pending = changed_files(origin, "HEAD", excluded, spec, patterns)
+    return OriginBaseline(commit, branch, bool(pending), day, spec, remote_url(origin))
 
 
 def read_state(state_path: Path) -> dict[str, Any]:
@@ -622,6 +670,8 @@ def write_baseline(state_path: Path, name: str, baseline: OriginBaseline) -> Non
     }
     if baseline.paths != DEFAULT_PATHS:  # solo con alcance transversal: compatible hacia atrás
         entry["rutas"] = list(baseline.paths)
+    if baseline.url:  # desde 0.14.0: la página «Fuentes y destino» enlaza el repositorio
+        entry["url"] = baseline.url
     origins[name] = entry
     state = {"doc_ia": _doc_ia_version(), "origenes": dict(sorted(origins.items()))}
     state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -635,7 +685,7 @@ def _citation_re(path: str, name: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![\w./-])(?:{options})(?![\w.-])")
 
 
-def _split_citations(text: str) -> tuple[str, str]:
+def split_citations(text: str) -> tuple[str, str]:
     """(zona de citas, resto): frontmatter ``fuentes`` + bloque "Evidencia" frente al cuerpo."""
     match = FRONTMATTER_RE.match(text)
     frontmatter = match.group(0) if match else ""
@@ -653,7 +703,7 @@ def pages_citing(
     cuerpo (ADR, changelog, guías) solo se avisa: el cambio de un fichero no la invalida.
     """
     zones = {
-        page: _split_citations(page.read_text(encoding="utf-8"))
+        page: split_citations(page.read_text(encoding="utf-8"))
         for page in sorted(docs_dir.rglob("*.md"))
     }
     cited: dict[str, tuple[Path, ...]] = {}
@@ -689,6 +739,7 @@ def check_changes(
     state_path: Path,
     name: str,
     scope: tuple[str, ...] | None = None,
+    patterns: tuple[str, ...] = (),
 ) -> ChangeReport:
     """Cambios del origen desde su baseline y páginas del destino afectadas.
 
@@ -714,7 +765,7 @@ def check_changes(
         reason = f"alcance --path distinto del baseline ({', '.join(baseline_paths)})"
         return ChangeReport("fallback", reason, base)
     excluded = documentation_paths(origin, docs_dir)
-    changes = changed_files(origin, base, excluded, baseline_paths)
+    changes = changed_files(origin, base, excluded, baseline_paths, patterns)
     if changes is None:
         return ChangeReport("fallback", "git no pudo calcular el diff del origen", base)
     paths = sorted({p for c in changes for p in (c.path, c.old_path) if p})
@@ -1236,13 +1287,30 @@ def _origin_args(args: argparse.Namespace) -> tuple[Path, Path, Path, str]:
     return origin, docs, state, args.name or origin.name
 
 
+def _origin_exclusions(args: argparse.Namespace, name: str) -> tuple[str, ...] | None:
+    """Patrones de exclusión del origen (y aviso en stderr); ``None`` si el fichero es inválido."""
+    try:
+        rules = rules_for(load_rules(args.root.resolve()), name)
+    except ExclusionError as exc:
+        print(f"[doc_trace] ERROR: {exc}", file=sys.stderr)
+        return None
+    if rules:
+        print(format_rules(rules), end="", file=sys.stderr)
+    return patterns_for(rules, name)
+
+
 def _cmd_baseline(args: argparse.Namespace) -> int:
     origin, docs, state, name = _origin_args(args)
+    patterns = _origin_exclusions(args, name)
+    if patterns is None:
+        return 2
     # Sin --path se conserva el alcance guardado (como en `changes`); `--path .` lo quita.
     origins = read_state(state).get("origenes")
     kept = stored_paths(origins.get(name) if isinstance(origins, dict) else None)
     paths = _paths_arg(args) or kept or DEFAULT_PATHS
-    baseline = take_baseline(origin, documentation_paths(origin, docs), paths=paths)
+    baseline = take_baseline(
+        origin, documentation_paths(origin, docs), paths=paths, patterns=patterns
+    )
     if args.ref and baseline.commit is not None:  # ref documentada explícita (worktree desacoplado)
         baseline = replace(baseline, branch=args.ref)
     write_baseline(state, name, baseline)
@@ -1262,7 +1330,10 @@ def _cmd_baseline(args: argparse.Namespace) -> int:
 
 def _cmd_changes(args: argparse.Namespace) -> int:
     origin, docs, state, name = _origin_args(args)
-    report = check_changes(origin, docs, state, name, _paths_arg(args) or None)
+    patterns = _origin_exclusions(args, name)
+    if patterns is None:
+        return 2
+    report = check_changes(origin, docs, state, name, _paths_arg(args) or None, patterns)
     text = format_changes(report, name, args.root.resolve())
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

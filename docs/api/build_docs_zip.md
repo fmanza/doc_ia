@@ -1,7 +1,7 @@
 ---
 arquetipo: "2"
 fuentes:
-  mkdocs.yml: 28b6b25a031d
+  mkdocs.yml: b76b8aa87500
   mkdocs_hooks.py: e791e231c394
   pyproject.toml: 837e8ae1b808
   scripts/build_docs_zip.py: 31c263daed12
@@ -9,7 +9,7 @@ fuentes:
   tests/test_offline_assets.py: 43bbc625fb8e
 decisiones:
   ../decisiones/buildzip_decisiones.md: b45d31436cf3
-revisado: 2026-11-18
+revisado: 2026-11-30
 ---
 # build_docs_zip
 

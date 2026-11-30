@@ -2,25 +2,25 @@
 arquetipo: "12"
 fuentes:
   .claude/settings.json.example: e1c10842aa20
-  .github/kit/MANIFEST.txt: ba84851d379a
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
+  .github/kit/MANIFEST.txt: a249e53596e2
+  .github/prompts/document_project.prompt.md: f49e897e6d74
   .github/templates/kit/documentar.prompt.template.md: 7a5e68ec4cdf
   .github/workflows/docs-zip-release.yml: d81dbefb1a67
-  CLAUDE.md: 7701cd5d0ee1
+  CLAUDE.md: a3b9618e246f
   hooks/sync_root_docs.py: 361a88369b99
-  mkdocs.yml: 28b6b25a031d
+  mkdocs.yml: b76b8aa87500
   mkdocs_hooks.py: e791e231c394
   scripts/build_docs_zip.py: 31c263daed12
   scripts/check_env.py: 43ef5cfdf4ae
   scripts/convert_to_md.py: e7e60518d96f
-  scripts/db_trace.py: 2df471e18403
-  scripts/doc_trace.py: ad7ce321340b
-  scripts/kit.py: 432af520016f
+  scripts/db_trace.py: 4daf87380360
+  scripts/doc_trace.py: 1ba810758651
+  scripts/kit.py: ca479cf298ae
   scripts/redact_secrets.py: 374cea424533
-  scripts/snapshot_sources.py: f9dd29bea432
+  scripts/snapshot_sources.py: de631e0dd279
   scripts/start-server.py: 5ffba28a39e0
   scripts/web_captures.py: 53972c5aa039
-revisado: 2026-11-18
+revisado: 2026-11-30
 ---
 # Referencia — doc_ia
 
@@ -189,7 +189,7 @@ scripts de la lista blanca `.github/kit/MANIFEST.txt` en `<--root>/.doc_ia/`, lo
 ### snapshot_sources.py
 
 ```bash
-python scripts/snapshot_sources.py --root DIR {add,replace,sync,list} [opciones]
+python scripts/snapshot_sources.py --root DIR {add,replace,relocate,sync,list} [opciones]
 ```
 
 Copia los orígenes documentales de solo lectura (fichero, carpeta, ruta UNC, biblioteca de
@@ -204,9 +204,44 @@ SharePoint sincronizada o patrón con `{ver}`) a `<--root>/_staging/<nombre>/` y
 | `add --include` | glob (repetible) | todos los ficheros | Filtro para carpetas; no admitido con `{ver}` |
 | `replace <nombre> <origen>` | cadenas (obligatorios) | — | Sustituye un origen ya declarado por un documento **reestructurado** que indica el usuario (manda aunque su versión sea menor); historial «sustituido» y retira `_staging/<nombre>/` |
 | `replace --include` / `--date` | glob / `YYYY-MM-DD` | todos / hoy | Filtro para carpetas; fecha del evento del historial |
-| `sync [nombres…]` | cadenas | todos los declarados | Orígenes a sincronizar |
+| `relocate <nombre> <origen>` | cadenas (obligatorios) | — | Cambia la **ubicación** de un origen cuyo contenido no cambia (misma forma): conserva huellas e `incluir`; historial «reubicado» |
+| `relocate --date` | `YYYY-MM-DD` | hoy | Fecha del evento del historial |
+| `sync [nombres…]` | cadenas | todos los declarados | Orígenes a sincronizar; aplica las exclusiones de `.ai/exclusions.toml` |
 | `sync --dry-run` | flag | desactivado | Informa sin copiar ni escribir el manifiesto |
 | `sync --date` | `YYYY-MM-DD` | hoy | Fecha de los eventos del historial |
+
+### exclusions.py
+
+```bash
+python scripts/exclusions.py --root DIR {add,remove,list,check} [opciones]
+```
+
+Exclusiones persistentes de los orígenes del destino (`<--root>/.ai/exclusions.toml`). Las
+aplican `snapshot_sources.py sync`, `doc_trace.py baseline/changes` y `db_trace.py select`.
+
+| Opción / Argumento | Tipo | Por defecto | Descripción |
+|---|---|---|---|
+| `--root` | ruta (obligatorio) | — | Raíz del destino; global, antes del subcomando |
+| `add <origen> <patrón>` | cadenas (obligatorios) | — | Origen (`*` = todos) y glob POSIX relativo al origen (BD: nombre de objeto) |
+| `add --reason` | cadena (obligatorio) | — | Motivo de la exclusión |
+| `add --date` | `YYYY-MM-DD` | hoy | Fecha `desde` |
+| `remove <origen> <patrón>` | cadenas (obligatorios) | — | Retira una exclusión existente |
+| `list --origin` | cadena | todas | Solo las que aplican a ese origen |
+| `check` | — | — | Valida el fichero |
+
+### provenance.py
+
+```bash
+python scripts/provenance.py --root DIR [--output FICHERO] [--check]
+```
+
+Genera la página «Fuentes y destino» (`<docs_dir>/fuentes.md`) desde `.ai/` del destino.
+
+| Opción | Tipo | Por defecto | Descripción |
+|---|---|---|---|
+| `--root` | ruta (obligatorio) | — | Raíz del destino |
+| `--output` | ruta | `<docs_dir>/fuentes.md` | Fichero de salida |
+| `--check` | flag | desactivado | Solo comprueba que la página está al día |
 
 ### redact_secrets.py
 
@@ -297,6 +332,10 @@ Sin opciones. Copia `CHANGELOG.md` → `docs/changelog.md` y `CONTRIBUTING.md` �
 | `0` | `doc_trace.py baseline` | Baseline guardado (también si el origen no usa git: `commit: null`) | — |
 | `0` | `doc_trace.py changes` | Sin cambios en el origen desde el baseline | Todas las páginas siguen vigentes (estado C) |
 | `1` | `doc_trace.py changes` | Hay ficheros cambiados | Inventariar solo el informe (modo incremental) |
+| `0` | `exclusions.py` | Operación correcta; `check` con fichero válido o inexistente | — |
+| `2` | `exclusions.py` | Regla sin motivo, patrón absoluto o con `..`, regla repetida, `remove` inexistente o TOML inválido | Ver `[exclusions] ERROR…`; corregir con `add`/`remove` |
+| `2` | `doc_trace.py baseline` / `changes`, `db_trace.py select` | `.ai/exclusions.toml` inválido | Corregirlo con `exclusions.py check` |
+| `0` / `1` / `2` | `provenance.py` | Generada o al día / desactualizada (`--check`) / estado ilegible | Regenerar con `provenance.py --root <destino>` |
 | `3` | `doc_trace.py changes` | Sin baseline para el origen, origen sin git, commit fuera del historial o versión menor de doc_ia distinta | Documentar en modo completo; el CIERRE guardará un baseline nuevo |
 | `3` | `doc_trace.py changes` | `--path` distinto del alcance guardado en el baseline | Repetir sin `--path` o documentar en modo completo con el nuevo alcance |
 | `0` | `snapshot_sources.py` | `add` y `list` correctos; `sync` sin cambios | — |
@@ -342,7 +381,9 @@ Sin opciones. Copia `CHANGELOG.md` → `docs/changelog.md` y `CONTRIBUTING.md` �
 | Ficheros `<origen>/md/**/*.md` | Fichero de salida | `scripts/convert_to_md.py::output_path` | Estructura reflejada del origen; frontmatter opcional con `--metadata` |
 | `llms.txt` | Fichero de salida publicado en la raíz del sitio | `scripts/doc_trace.py::build_llms_txt` | Índice para agentes IA ([llmstxt.org](https://llmstxt.org/)): un `##` por sección del `nav` y un enlace por página |
 | Matriz de trazabilidad | Fichero de salida (Markdown) | `scripts/doc_trace.py::build_matrix` | Criterios y tests por página, tests citados inexistentes y tests sin criterio |
-| `.ai/doc_state.json` | Fichero de estado del destino (JSON, versionado) | `scripts/doc_trace.py::write_baseline` | `doc_ia` (versión) y `origenes.<nombre>`: `commit`, `rama`, `sucio`, `fecha` y, solo con alcance `--path`, `rutas` |
+| `.ai/doc_state.json` | Fichero de estado del destino (JSON, versionado) | `scripts/doc_trace.py::write_baseline` | `doc_ia` (versión) y `origenes.<nombre>`: `commit`, `rama`, `sucio`, `fecha`, `url` (remoto sin credenciales, desde 0.14.0) y, solo con alcance `--path`, `rutas` |
+| `.ai/exclusions.toml` | Exclusiones persistentes del destino (TOML, versionado) | `scripts/exclusions.py::write_rules` | Tablas `[[excluir]]` con `origen`, `patron`, `motivo`, `desde` |
+| `docs/fuentes.md` | Página generada «Fuentes y destino» | `scripts/provenance.py::build_page` | 7 secciones: destino, orígenes declarados, repositorios, material, capturas, exclusiones, regeneración |
 | `.ai/sources.json` | Manifiesto de orígenes del destino (JSON) | `scripts/snapshot_sources.py::write_manifest` | `doc_ia` (versión) y `fuentes.<nombre>`: `origen`, `incluir`, `ficheros`, `historial`, `sincronizado` (ver §6) |
 | `_staging/<nombre>/` | Carpeta de trabajo del destino (ignorada por git) | `scripts/snapshot_sources.py::sync_source` | Copia de los ficheros del origen; con `{ver}`, con nombre estable sin versión |
 | `.doc_ia/kit.lock.json` | Registro del kit en el destino (JSON, versionado) | `scripts/kit.py::write_lock` | `doc_ia` (versión), `fecha` y `ficheros`: ruta POSIX en el destino → SHA256 (en texto, con CRLF normalizado a LF) |

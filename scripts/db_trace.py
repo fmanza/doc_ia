@@ -47,6 +47,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+try:  # paquete (tests) o script suelto: scripts/ en sys.path también con «python -I»
+    from scripts.exclusions import ExclusionError, is_excluded, load_rules, patterns_for
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from exclusions import (  # type: ignore[no-redef,import-not-found,unused-ignore]
+        ExclusionError,
+        is_excluded,
+        load_rules,
+        patterns_for,
+    )
+
 MANIFEST_FORMAT = "util_bbdd.doc.markdown"
 CATALOG_FORMAT = "util_bbdd.doc.catalog"
 SUPPORTED_MANIFEST = frozenset({1, 2})
@@ -233,8 +244,13 @@ def import_pages(
     patterns: tuple[str, ...],
     subdir: str = "bd",
     env: str = "",
+    exclude: tuple[str, ...] = (),
 ) -> ImportReport:
-    """Importa al destino las páginas del alcance y guarda el catálogo del subconjunto."""
+    """Importa al destino las páginas del alcance y guarda el catálogo del subconjunto.
+
+    ``exclude`` son las exclusiones persistentes del origen (``.ai/exclusions.toml``): nombres de
+    objeto (glob, sin distinguir mayúsculas) que no se importan aunque encajen en ``patterns``.
+    """
     if not env.strip():
         raise DbTraceError("indica el entorno que representa la exportación (--env)")
     if not NAME_RE.fullmatch(name):
@@ -243,9 +259,13 @@ def import_pages(
         raise DbTraceError(f"--subdir «{subdir}» saldría fuera de docs/ (o sería docs/ entero)")
     manifest = load_manifest(export)
     catalog = load_catalog(export / "docs" / "catalog.json")
-    selected = select_objects(catalog, patterns)
+    selected = [
+        o
+        for o in select_objects(catalog, patterns)
+        if not is_excluded(str(o.get("name", "")), exclude, ignore_case=True)
+    ]
     if not selected:
-        raise DbTraceError(f"ningún objeto encaja con {list(patterns)}")
+        raise DbTraceError(f"ningún objeto encaja con {list(patterns)} (fuera de exclusiones)")
     outside = [str(o["path"]) for o in selected if not _inside(str(o["path"]))]
     if outside:  # antes de escribir nada
         raise DbTraceError(f"el catálogo cita páginas fuera de docs/: {', '.join(outside)}")
@@ -506,7 +526,12 @@ def _cmd_info(args: argparse.Namespace) -> int:
 
 
 def _cmd_select(args: argparse.Namespace) -> int:
-    report = import_pages(args.export, args.root, args.name, _patterns(args), args.subdir, args.env)
+    exclude = patterns_for(load_rules(args.root.resolve()), args.name)
+    report = import_pages(
+        args.export, args.root, args.name, _patterns(args), args.subdir, args.env, exclude
+    )
+    if exclude:
+        print(f"[db_trace] exclusiones activas para {args.name}: {', '.join(exclude)}")
     print(f"[db_trace] {len(report.changes)} cambio(s) en {args.root}")
     for kind, rel in report.changes:
         print(f"  {kind.upper():<12} {rel}")
@@ -594,7 +619,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         code: int = args.func(args)
-    except (DbTraceError, OSError, ET.ParseError) as exc:
+    except (DbTraceError, ExclusionError, OSError, ET.ParseError) as exc:
         print(f"[db_trace] ERROR: {exc}", file=sys.stderr)
         return 2
     return code

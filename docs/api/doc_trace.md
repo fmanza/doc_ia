@@ -1,9 +1,9 @@
 ---
 arquetipo: "2"
 fuentes:
-  scripts/doc_trace.py: ad7ce321340b
+  scripts/doc_trace.py: 1ba810758651
   tests/test_doc_trace.py: 0ea6c1ffcc13
-revisado: 2026-11-18
+revisado: 2026-11-30
 ---
 # doc_trace
 
@@ -152,10 +152,14 @@ documentación puede mostrar el formato sin generar hallazgos. Nunca escribe en 
 
 - Frontmatter escrito por `stamp`: `arquetipo` entre comillas, `fuentes` ordenadas
   alfabéticamente, `revisado`, saltos de línea LF.
+- `baseline` y `changes` aplican las exclusiones persistentes del origen (`.ai/exclusions.toml`
+  de `--root`, por `--name`): los cambios en rutas excluidas no cuentan como pendientes ni como
+  cambios; las exclusiones activas se listan por stderr; un fichero inválido → código `2`.
 - `drift`: una línea `[doc_trace] <status> <página> ← <fuente>` por hallazgo.
 - `matrix`: Markdown a stdout o a `--output` (crea el directorio padre).
 - `baseline`: `.ai/doc_state.json` con `{"doc_ia": <versión>, "origenes": {<nombre>: {"commit",
-  "rama", "sucio", "fecha"}}}` y, solo con `--path`, `"rutas": [<pathspecs ordenados>]`;
+  "rama", "sucio", "fecha"}}}`, `"url"` (desde 0.14.0: remoto `origin` sin credenciales, si lo
+  hay) y, solo con `--path`, `"rutas": [<pathspecs ordenados>]`;
   orígenes ordenados, UTF-8 y LF; código `0` (también sin git, con `commit: null`). Con
   `--path` imprime además `[doc_trace] <nombre>: alcance <rutas>`.
 - `changes`: tabla `| Cambio | Fichero | Lo citan (Evidencia) | Lo mencionan |` y listas de
@@ -198,7 +202,7 @@ documentación puede mostrar el formato sin generar hallazgos. Nunca escribe en 
 | `_nav_entries`, `_page_url` | Aplanado del `nav` («Grupo › Página») y cálculo de URLs publicadas |
 | `_cmd_drift`, `_cmd_stamp`, `_cmd_matrix`, `_cmd_llms`, `_cmd_baseline`, `_cmd_changes`, `_parser` | Capa CLI: argumentos, mensajes `[doc_trace]` y códigos de salida |
 | `_git` | Único punto de llamada a git: lista de argumentos sin shell, `-C <origen>`, timeout `GIT_TIMEOUT` (60 s) |
-| `_split_citations`, `_citation_re` | Zona de citas (frontmatter + bloque «Evidencia») y regex de ruta completa (no sufijo), con o sin prefijo de origen |
+| `split_citations` (pública: la usa `provenance`), `_citation_re` | Zona de citas (frontmatter + bloque «Evidencia») y regex de ruta completa (no sufijo), con o sin prefijo de origen |
 | `DecisionEntry`, `CoverageRow`, `DecisionFinding`, `DecisionReport` | Transporte inmutable del subcomando `decisions` |
 | `DECISIONS_BY_STATE`, `_validate_entry`, `_reflection_problem` | Vocabulario cerrado por estado, validación de una ficha y comprobación de su reflejo en una fila |
 | `_code_free_lines`, `_last_symbol`, `_clean_value` | Líneas sin código, último símbolo de la leyenda y valor vacío (`—`, comentarios HTML) |

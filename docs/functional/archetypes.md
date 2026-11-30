@@ -1,7 +1,7 @@
 ---
 arquetipo: "1"
 fuentes:
-  .claude/commands/document-project.md: bcf7a03630c4
+  .claude/commands/document-project.md: 2ce1b9417964
   .github/DOCUMENTATION_STANDARD.md: 19a66007b81d
   .github/prompts/integration_doc.prompt.md: 8abca1d50c8e
   .github/prompts/user_manual_doc.prompt.md: 3ae26288bdb1
@@ -9,7 +9,7 @@ fuentes:
   tests/test_docs_conformance.py: 7416646e6217
 decisiones:
   ../decisiones/archetypes_decisiones.md: 1a6976ff3ff3
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # Arquetipos Formales de Documentación
 

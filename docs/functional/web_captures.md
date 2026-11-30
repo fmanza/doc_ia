@@ -1,10 +1,10 @@
 ---
 arquetipo: "1"
 fuentes:
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
+  .github/prompts/document_project.prompt.md: f49e897e6d74
   scripts/web_captures.py: 53972c5aa039
   tests/test_web_captures.py: 1a50628c7f78
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # Capturas del Origen WEB
 

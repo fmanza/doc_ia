@@ -1,17 +1,17 @@
 ---
 arquetipo: "2"
 fuentes:
-  .claude/commands/document-project.md: bcf7a03630c4
-  .github/agents/documentation-generator.agent.md: c803b76cbce4
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
+  .claude/commands/document-project.md: 2ce1b9417964
+  .github/agents/documentation-generator.agent.md: 22ca82e90e83
+  .github/prompts/document_project.prompt.md: f49e897e6d74
   .github/templates/kit/AGENTS.md: f9b80f0f102b
   .github/templates/kit/documentar.command.md: dd9b8ba79deb
-  mkdocs.yml: 28b6b25a031d
-  scripts/db_trace.py: 2df471e18403
-  scripts/kit.py: 432af520016f
-  scripts/snapshot_sources.py: f9dd29bea432
+  mkdocs.yml: b76b8aa87500
+  scripts/db_trace.py: 4daf87380360
+  scripts/kit.py: ca479cf298ae
+  scripts/snapshot_sources.py: de631e0dd279
   scripts/web_captures.py: 53972c5aa039
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # document_project
 
@@ -125,6 +125,8 @@ kit, su carpeta `.doc_ia/`.
 | `--verify-build` falla | Se reportan errores del build de Zensical; el RESUMEN los lista como pendientes |
 | Estado B con secciones vigentes | Solo se actualizan las secciones afectadas; las vigentes se copian verbatim |
 | El usuario indica un documento reestructurado (otro nombre u otra ubicación) | Fase 0-pre: `snapshot_sources.py replace` + `sync`; manda aunque su versión sea menor; los `.md` antiguos de `_fuentes/<nombre>/` quedan huérfanos y se retiran con confirmación |
+| Exclusiones persistentes (`.ai/exclusions.toml`) | Fase 1: `exclusions.py list` antes de leer ningún origen; lo excluido no se lee ni se cita. Fichero inválido → el flujo se detiene |
+| Procedencia | CIERRE, después del baseline: `provenance.py --root <raíz destino>` → `docs/fuentes.md` (en el nav desde la primera vez) |
 | Documento convertido con credenciales | Fase 0c, Paso 4b: `redact_secrets.py` sobre `md/` antes de copiar a `_fuentes/`; CIERRE: `redact_secrets.py _fuentes --check` con código `0` antes del commit |
 | Origen con señales de integración (clientes HTTP/SOAP, mensajería, cargas planificadas, SSO, endpoints para terceros) | Fase 1 detecta `INTEGRACIONES_APLICA`; Fase 3b genera `docs/integraciones/` (Arquetipo 14, `integration_doc.prompt.md`) |
 | Opción `WEB` sin autorización del entorno, sin origen CÓDIGO o con una captura con datos reales | Se detiene y se pregunta; la captura con datos reales no se publica (se repite con datos ficticios o se excluye). `web_captures.py check` con código `1` → corregir antes del commit |

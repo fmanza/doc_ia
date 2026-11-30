@@ -68,7 +68,7 @@ trabaja sobre la copia local en `_staging/` (Fase 0-pre de `document_project.pro
 ```text
 doc_ia/
   scripts/              # Tooling determinista: check_env.py, build_docs_zip.py, convert_to_md.py,
-                        #   doc_trace.py, snapshot_sources.py, kit.py, db_trace.py, web_captures.py
+                        #   doc_trace.py, snapshot_sources.py, exclusions.py, provenance.py, kit.py, db_trace.py, web_captures.py
   hooks/                # sync_root_docs.py: pre-build del pipeline + hook PostToolUse
   tests/                # Tests pytest del tooling
   docs/                 # Sitio Zensical (es): index, downloads, guides/
@@ -152,6 +152,9 @@ python scripts/kit.py sync --root <destino>                                   # 
 python scripts/kit.py check --root <destino>                                  # ¿Kit editado o desfasado?
 python scripts/snapshot_sources.py --root <destino> add <nombre> "<ruta|patrón {ver}>"  # Declara un origen (Fase 0-pre)
 python scripts/snapshot_sources.py --root <destino> sync [--dry-run]                    # Copia a _staging/ + .ai/sources.json
+python scripts/snapshot_sources.py --root <destino> relocate <nombre> "<nueva ruta>"     # Carpeta movida: conserva huellas
+python scripts/exclusions.py --root <destino> add <origen> "<patrón>" --reason "<motivo>"  # Exclusión persistente
+python scripts/provenance.py --root <destino> [--check]                                 # Página docs/fuentes.md (CIERRE)
 python scripts/doc_trace.py --root <destino> baseline --origin <repo> --path <ruta>…    # Baseline con alcance transversal
 # Onboarding: aplicar .github/prompts/onboarding_dev.prompt.md → docs/guides/onboarding_dev.md
 ```

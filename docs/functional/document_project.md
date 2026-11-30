@@ -1,19 +1,19 @@
 ---
 arquetipo: "1"
 fuentes:
-  .claude/commands/document-project.md: bcf7a03630c4
+  .claude/commands/document-project.md: 2ce1b9417964
   .github/DOCUMENTATION_STANDARD.md: 19a66007b81d
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
+  .github/prompts/document_project.prompt.md: f49e897e6d74
   .github/templates/kit/documentar.command.md: dd9b8ba79deb
-  CLAUDE.md: 7701cd5d0ee1
-  scripts/db_trace.py: 2df471e18403
-  scripts/kit.py: 432af520016f
+  CLAUDE.md: a3b9618e246f
+  scripts/db_trace.py: 4daf87380360
+  scripts/kit.py: ca479cf298ae
   scripts/redact_secrets.py: 374cea424533
-  scripts/snapshot_sources.py: f9dd29bea432
+  scripts/snapshot_sources.py: de631e0dd279
   scripts/web_captures.py: 53972c5aa039
 decisiones:
   ../decisiones/docproj_decisiones.md: ace9e2e187df
-revisado: 2026-11-18
+revisado: 2026-11-30
 ---
 # Documentar un Proyecto
 
@@ -218,6 +218,13 @@ la sesión con su artefacto de trazabilidad y una propuesta de commit.
   instancia, se crea pidiendo al usuario los parámetros obligatorios.
 
 ### Casos especiales
+
+- **Partes de un origen excluidas «siempre»**: se registran como
+  [exclusiones persistentes](exclusions.md); la Fase 1 las lista y no lee ni cita lo excluido.
+- **Carpeta de un origen movida sin cambios**: se reubica (`snapshot_sources.py relocate`) en
+  lugar de sustituirla, para no regenerar páginas.
+- **Procedencia**: el CIERRE regenera la página [Fuentes y Destino](provenance.md)
+  (`docs/fuentes.md`).
 
 - **Documentación parcialmente existente**: el inventario clasifica cada módulo y página
   de forma independiente; las páginas vigentes no se tocan.

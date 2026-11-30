@@ -1,15 +1,15 @@
 ---
 arquetipo: "1"
 fuentes:
-  .github/kit/MANIFEST.txt: ba84851d379a
+  .github/kit/MANIFEST.txt: a249e53596e2
   .github/prompts/bootstrap_ai_config.prompt.md: 3980f5a9561d
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
+  .github/prompts/document_project.prompt.md: f49e897e6d74
   .github/templates/kit/AGENTS.md: f9b80f0f102b
   .github/templates/kit/documentar.command.md: dd9b8ba79deb
-  scripts/kit.py: 432af520016f
+  scripts/kit.py: ca479cf298ae
   tests/test_docs_conformance.py: 7416646e6217
   tests/test_kit.py: 544e2eb38aba
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # Kit de Documentación en el Destino
 
@@ -94,8 +94,9 @@ de la copia del kit.
 - Los ficheros en conflicto conservan su contenido.
 - **Simulación**: informa de los cambios previstos sin escribir nada.
 - **Comprobar**: lista los ficheros del kit editados o ausentes, la falta de `DOCUMENTAR.md` o
-  del prompt de instancia `.ai/prompts/documentar.prompt.md` y, si se indica doc_ia, los
-  ficheros desfasados o nuevos; no modifica nada.
+  del prompt de instancia `.ai/prompts/documentar.prompt.md`, un fichero de
+  [exclusiones](exclusions.md) inválido y, si se indica doc_ia, los ficheros desfasados o
+  nuevos; no modifica nada.
 - El prompt de instancia no lo crea esta herramienta: lo crea `/documentar` o el cierre de la
   sesión de documentación, y lo actualiza cada cierre.
 

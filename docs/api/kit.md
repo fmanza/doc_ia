@@ -1,9 +1,9 @@
 ---
 arquetipo: "2"
 fuentes:
-  scripts/kit.py: 432af520016f
+  scripts/kit.py: ca479cf298ae
   tests/test_kit.py: 544e2eb38aba
-revisado: 2026-11-07
+revisado: 2026-11-30
 ---
 # kit
 
@@ -126,6 +126,7 @@ El script se distribuye en el propio kit (`.doc_ia/scripts/kit.py`): `ROOT` es e
 | Sin `MANIFEST.txt` en el origen, manifiesto mal formado o fichero citado inexistente | `KitError`; código `2` |
 | Lock con JSON inválido | `KitError`; código `2` (en `sync` y en `check`) |
 | `OSError` (permisos, disco) | Capturado en `main`: `[kit] ERROR: …` por stderr; código `2` |
+| `.ai/exclusions.toml` inválido | `check`: conflicto `.ai/exclusions.toml — inválido: <motivo>`; código `1` |
 | `check` sin kit instalado | Un único hallazgo `kit no instalado`; código `1` |
 | Conflictos con `--dry-run` | Se informan igual y el código es `2` |
 | Consola no UTF-8 (cp1252) | Solo al ejecutarse como script, stdout/stderr se reconfiguran a UTF-8 |

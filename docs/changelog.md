@@ -5,6 +5,24 @@ Formato: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer]
 
 ## [Unreleased]
 
+### Added
+
+- `exclusions.py` (nuevo): exclusiones persistentes de los orígenes en `.ai/exclusions.toml`
+  (`add`/`remove`/`list`/`check`, con motivo y fecha). Se aplican en todas las sesiones hasta
+  retirarlas: `snapshot_sources sync` no copia lo excluido (y da de baja lo ya copiado),
+  `doc_trace baseline/changes` ignora sus cambios y `db_trace select` no importa los objetos
+  excluidos. `kit.py check` valida el fichero. La Fase 1 de `/document-project` las lista.
+- `provenance.py` (nuevo): página «Fuentes y destino» (`docs/fuentes.md`) generada en el CIERRE
+  desde `.ai/`: destino, orígenes declarados (§2 del prompt de instancia), repositorios con
+  enlace al commit documentado, documentos con versión, huella y ubicaciones anteriores,
+  capturas y exclusiones. Publica rutas UNC/OneDrive; quita credenciales y tokens (`?e=`).
+  Por origen, «Usado en» (páginas que lo citan como evidencia, con lista plegada) y, para
+  repositorios, «Vigencia» (commits posteriores al documentado en el alcance, según el worktree
+  local `_staging/<origen>`). El CIERRE toma también `baseline` de las wikis en git.
+- `snapshot_sources.py relocate`: cambia la ubicación de un origen movido sin perder sus
+  huellas (evento «reubicado»); `replace` lo habría vuelto a copiar todo como alta.
+- `doc_trace.py baseline` guarda la URL del remoto (`url`, sin credenciales).
+
 ## [0.13.2] — 2026-11-18
 
 ### Fixed
