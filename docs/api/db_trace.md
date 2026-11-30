@@ -2,7 +2,7 @@
 arquetipo: ""
 fuentes:
   .github/kit/MANIFEST.txt: a249e53596e2
-  .github/prompts/document_project.prompt.md: c8d1768fc40b
+  .github/prompts/document_project.prompt.md: 929ff83e5050
   scripts/db_trace.py: 4daf87380360
   tests/test_db_trace.py: ac4e474ecfd7
 revisado: 2026-11-30

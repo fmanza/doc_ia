@@ -1,7 +1,7 @@
 ---
 arquetipo: "1"
 fuentes:
-  scripts/doc_trace.py: 1ba810758651
+  scripts/doc_trace.py: acf2a62c0f44
 decisiones:
   ../decisiones/doctrace_decisiones.md: 1cc61611500e
 revisado: 2026-11-30

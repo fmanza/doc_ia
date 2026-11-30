@@ -1,7 +1,7 @@
 ---
 arquetipo: "1"
 fuentes:
-  .claude/commands/document-project.md: 2ce1b9417964
+  .claude/commands/document-project.md: 71aed29c06ef
   .github/DOCUMENTATION_STANDARD.md: 19a66007b81d
   .github/prompts/integration_doc.prompt.md: 8abca1d50c8e
   .github/prompts/user_manual_doc.prompt.md: 3ae26288bdb1

@@ -31,4 +31,4 @@ Borrar este comentario al rellenar.
 
 ## 4. Primera vez en otro equipo
 
-{Cómo recrear _staging/ (worktrees, sincronización de SharePoint) sin datos de este equipo.}
+{Cómo recrear _staging/ sin datos de este equipo: `glab auth login`, `safe.directory` si el destino está en red, `glab repo clone` de cada origen CÓDIGO en `_staging/<nombre>` + `checkout --detach` del commit del baseline, sincronización de SharePoint.}

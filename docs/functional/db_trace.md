@@ -1,8 +1,8 @@
 ---
 arquetipo: ""
 fuentes:
-  .claude/commands/document-project.md: 2ce1b9417964
-  .github/prompts/document_project.prompt.md: c8d1768fc40b
+  .claude/commands/document-project.md: 71aed29c06ef
+  .github/prompts/document_project.prompt.md: 929ff83e5050
   scripts/db_trace.py: 4daf87380360
   tests/test_db_trace.py: ac4e474ecfd7
 revisado: 2026-11-30

@@ -859,3 +859,11 @@ def test_baseline_ref_overrides_branch(tmp_path: Path) -> None:
     _git(origin, "checkout", "-q", "--detach", "HEAD")
     _baseline(dest, origin, "--ref", "origin/dev")
     assert _origins_state(dest)["mi_api"]["rama"] == "origin/dev"
+
+
+def test_git_timeout_allows_origins_on_network_shares() -> None:
+    """Un clon en una carpeta de red tarda >100 s en `ls-files --others` (VG, 2026-11-30)."""
+    from scripts import provenance  # noqa: PLC0415
+
+    assert doc_trace.GIT_TIMEOUT >= 300
+    assert provenance.GIT_TIMEOUT >= 300

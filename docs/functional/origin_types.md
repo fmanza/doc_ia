@@ -2,7 +2,7 @@
 arquetipo: "1"
 fuentes:
   .github/DOCUMENTATION_STANDARD.md: 19a66007b81d
-  .github/prompts/document_project.prompt.md: c8d1768fc40b
+  .github/prompts/document_project.prompt.md: 929ff83e5050
   scripts/db_trace.py: 4daf87380360
   scripts/snapshot_sources.py: de631e0dd279
 decisiones:

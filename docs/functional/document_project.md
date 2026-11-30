@@ -1,9 +1,9 @@
 ---
 arquetipo: "1"
 fuentes:
-  .claude/commands/document-project.md: 2ce1b9417964
+  .claude/commands/document-project.md: 71aed29c06ef
   .github/DOCUMENTATION_STANDARD.md: 19a66007b81d
-  .github/prompts/document_project.prompt.md: c8d1768fc40b
+  .github/prompts/document_project.prompt.md: 929ff83e5050
   .github/templates/kit/documentar.command.md: dd9b8ba79deb
   CLAUDE.md: a3b9618e246f
   scripts/db_trace.py: 4daf87380360

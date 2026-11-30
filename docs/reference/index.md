@@ -3,8 +3,8 @@ arquetipo: "12"
 fuentes:
   .claude/settings.json.example: e1c10842aa20
   .github/kit/MANIFEST.txt: a249e53596e2
-  .github/prompts/document_project.prompt.md: c8d1768fc40b
-  .github/templates/kit/documentar.prompt.template.md: 7a5e68ec4cdf
+  .github/prompts/document_project.prompt.md: 929ff83e5050
+  .github/templates/kit/documentar.prompt.template.md: 023e12c0ce9c
   .github/workflows/docs-zip-release.yml: d81dbefb1a67
   CLAUDE.md: a3b9618e246f
   hooks/sync_root_docs.py: 361a88369b99
@@ -14,7 +14,7 @@ fuentes:
   scripts/check_env.py: 43ef5cfdf4ae
   scripts/convert_to_md.py: e7e60518d96f
   scripts/db_trace.py: 4daf87380360
-  scripts/doc_trace.py: 1ba810758651
+  scripts/doc_trace.py: acf2a62c0f44
   scripts/kit.py: ca479cf298ae
   scripts/redact_secrets.py: 374cea424533
   scripts/snapshot_sources.py: de631e0dd279

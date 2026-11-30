@@ -71,7 +71,7 @@ SOURCES = Path(".ai") / "sources.json"
 CAPTURES = Path(".ai") / "captures.json"
 STAGING_DIR = "_staging"
 COLLAPSE_FROM = 15  # listas de ficheros más largas, plegadas
-GIT_TIMEOUT = 30
+GIT_TIMEOUT = 600  # mismo margen que doc_trace: worktrees en carpetas de red (SMB)
 
 SECTION_RE = re.compile(r"^##\s+2\.\s*Or[ií]genes\b.*$", re.M | re.I)
 NEXT_SECTION_RE = re.compile(r"^##\s", re.M)

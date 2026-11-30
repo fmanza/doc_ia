@@ -486,7 +486,9 @@ class ChangeReport:
 # Artefactos que genera la propia documentación: si el destino está dentro del origen, sus
 # cambios no son cambios del código documentado.
 DOC_ARTIFACTS = (".ai", "_fuentes", "mkdocs.yml", "VER_DOCUMENTACION.md", "VIEW_DOCS.md")
-GIT_TIMEOUT = 60
+# Orígenes clonados en una carpeta de red: `ls-files --others` con pathspecs glob tarda >100 s
+# por SMB (VG, 2026-11-30); con 60 s `changes` caía al modo completo sin motivo real.
+GIT_TIMEOUT = 600
 DEFAULT_PATHS: tuple[str, ...] = (".",)
 EXAMPLE_LINK_RE = re.compile(r"\]\(([^)#\s]*examples/[^)#\s]+\.md)")
 EVIDENCE_MARKER = '??? note "Evidencia"'

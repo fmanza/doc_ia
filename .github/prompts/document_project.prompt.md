@@ -210,14 +210,25 @@ Fase 0-pre — Adquisición de orígenes (si algún origen no es una carpeta loc
              devuelve texto convertido, no el binario, así que no sustituye a la copia local.
              Formatos no convertibles (vídeo .mp4/.mkv, etc.) → se excluyen con --include.
            · Repositorio remoto (GitLab con `glab`, GitHub con `gh`) + Ref:
-               1. Si ya hay clon local: `git -C <clon> fetch origin` (sin tocar su rama ni su
-                  árbol de trabajo). Si no: `glab repo clone <grupo/proyecto> <ruta>`.
-               2. Worktree desacoplado en la ref pedida, dentro de la zona de trabajo:
-                    git -C <clon> worktree add --detach <raíz destino>/_staging/<nombre> origin/<ref>
-                  Sesiones siguientes: `git -C <worktree> fetch` + `git -C <worktree> checkout
-                  --detach origin/<ref>`. Ese worktree es el ORIGEN de doc_trace (baseline/changes).
-               3. Avisar si el clon del usuario está desfasado (`git -C <clon> rev-list --count
-                  HEAD..origin/<ref>`); nunca hacer pull/checkout en él sin confirmación.
+               1. Clon COMPLETO dentro de la raíz del destino (no en un disco local del usuario:
+                  así cualquier equipo con acceso al destino puede volver a documentar):
+                    glab repo clone <grupo/proyecto> <raíz destino>/_staging/<nombre>
+                    git -C <raíz destino>/_staging/<nombre> checkout --detach origin/<ref>
+                  (wiki: `git clone https://<host>/<grupo/proyecto>.wiki.git …`). Sin
+                  `--depth` ni `--filter`: `changes` necesita el commit del baseline en local.
+                  Destino en una carpeta de red: `git config --global --add safe.directory
+                  '%(prefix)///<servidor>/<ruta>/_staging/<nombre>'` en cada equipo.
+               2. Sesiones siguientes: `git -C _staging/<nombre> fetch origin` + `checkout
+                  --detach origin/<ref>`. Ese clon es el ORIGEN de doc_trace (baseline/changes).
+                  Otra ref del mismo repositorio (p. ej. la rama desplegada en un entorno) →
+                  worktree DEL CLON del destino: `git -C _staging/<nombre> worktree add --detach
+                  ../<nombre>_<ref> origin/<ref>`.
+               3. Nombre de carpeta distinto del de un origen MATERIAL salvo en mayúsculas
+                  (`_staging/APDI` y `_staging/apdi` son la misma en Windows).
+               4. Un clon local del usuario (`C:\…`) nunca es el origen: si ya existe un worktree
+                  suyo en `_staging/`, migrarlo (`git -C <clon> worktree remove <worktree>` +
+                  paso 1 en el commit del baseline). Nunca pull/checkout en el clon del usuario.
+               5. Tras clonar, comprobar que `git remote get-url origin` no lleva credenciales.
                Autenticación: la de `glab auth` / `gh auth` / git del usuario (llavero). Prohibido
                pedir, escribir o versionar tokens.
            · Aplicación desplegada en un entorno (opción WEB): capturas del usuario o recorrido

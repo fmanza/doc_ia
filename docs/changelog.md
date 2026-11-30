@@ -5,8 +5,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/) · Versioning: [SemVer]
 
 ## [Unreleased]
 
+### Changed
+
+- Fase 0-pre de `/document-project`: el origen CÓDIGO remoto es un clon completo dentro del
+  destino (`glab repo clone` en `_staging/<nombre>` + `checkout --detach`), no un worktree de un
+  clon en el disco local del usuario; otra ref del mismo repositorio, worktree de ese clon;
+  `safe.directory` para destinos en carpetas de red. Plantillas del prompt de instancia y de
+  `.ai/runtime.md`, comando, agente y `EDGE_CASES.md`.
+
 ### Fixed
 
+- `doc_trace.py` y `provenance.py`: límite de tiempo de git de 60 s / 30 s a 600 s. Con el clon en
+  una carpeta de red, `ls-files --others` con pathspecs glob tardaba 104 s y `changes` caía al
+  modo completo sin motivo real. Detectado en VG.
 - `build_docs_zip.py`: la copia del kit (`<destino>/.doc_ia/scripts/`) construía doc_ia en lugar
   del destino y fallaba con `FileNotFoundError` (`.doc_ia/hooks/sync_root_docs.py`). Ahora se
   niega con código 2 e indica usar el `scripts/build_docs_zip.py` del destino o crearlo a partir

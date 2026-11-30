@@ -1,8 +1,8 @@
 ---
 arquetipo: "2"
 fuentes:
-  scripts/doc_trace.py: 1ba810758651
-  tests/test_doc_trace.py: 0ea6c1ffcc13
+  scripts/doc_trace.py: acf2a62c0f44
+  tests/test_doc_trace.py: f158f91bc4fe
 revisado: 2026-11-30
 ---
 # doc_trace

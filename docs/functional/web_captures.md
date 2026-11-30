@@ -1,7 +1,7 @@
 ---
 arquetipo: "1"
 fuentes:
-  .github/prompts/document_project.prompt.md: c8d1768fc40b
+  .github/prompts/document_project.prompt.md: 929ff83e5050
   scripts/web_captures.py: 53972c5aa039
   tests/test_web_captures.py: 1a50628c7f78
 revisado: 2026-11-30

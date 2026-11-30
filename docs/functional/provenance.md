@@ -1,9 +1,9 @@
 ---
 arquetipo: "1"
 fuentes:
-  .github/prompts/document_project.prompt.md: c8d1768fc40b
-  scripts/doc_trace.py: 1ba810758651
-  scripts/provenance.py: 02eb8f023142
+  .github/prompts/document_project.prompt.md: 929ff83e5050
+  scripts/doc_trace.py: acf2a62c0f44
+  scripts/provenance.py: c7ca12230ca0
   scripts/redact_secrets.py: 374cea424533
   tests/test_provenance.py: cf5eb7a06593
 revisado: 2026-11-30

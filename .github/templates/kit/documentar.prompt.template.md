@@ -28,7 +28,7 @@ ellas y se avisa al usuario.
 
 | Nombre | Tipo | Forma | Origen | Ref / Versión |
 |---|---|---|---|---|
-| {nombre} | {CÓDIGO \| MANUAL \| …} | {repositorio + worktree \| fichero con {ver} \| carpeta \| SharePoint sincronizado} | {URL o ruta} | {rama \| patrón} |
+| {nombre} | {CÓDIGO \| MANUAL \| …} | {clon en `_staging/<nombre>` \| fichero con {ver} \| carpeta \| SharePoint sincronizado} | {URL o ruta} | {rama \| patrón} |
 
 ## 3. Adquisición
 

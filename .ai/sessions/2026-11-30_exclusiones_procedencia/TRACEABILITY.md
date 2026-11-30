@@ -82,9 +82,19 @@ sin prefijo), `bd_calidad` 18 (tablas importadas). Vigencia ✅ en los tres repo
   de su commit (las rutas antiguas ya no existen: el rollback de destinos no es útil).
 - `python -m build`: no instalado en el entorno (doc_ia no se distribuye como paquete).
 
-## Pendiente
+## Después de v0.14.0 (para v0.14.1)
 
-- Merge `develop` → `main`, tag `v0.14.0` y push (pasos separados, con confirmación).
+| Cambio | Detalle |
+|---|---|
+| Hotfix `build_docs_zip.py` del kit | `589f321`: la copia de `.doc_ia/scripts/` se niega (exit 2) en lugar de construir doc_ia |
+| Clones en el destino | Fase 0-pre: clon completo en `_staging/<nombre>` (no worktree de un clon en `C:`). Migrados 7 repositorios de UFV, VG, RACS y APDI (`kuniv_evaluados`, worktree del clon de NEXUS); `changes` en 0 en todos |
+| Límite de tiempo de git | `doc_trace`/`provenance` 600 s: `ls-files --others` con globs tardaba 104 s por SMB (VG) |
+| Destinos | `/documentar` de UFV, APDI, RACS y VG con 0.14.0; VG: `COB-INTEG`, fila de integraciones en el mapa y exclusión de `passwords_admin_versiones.md` |
+
+Avisos de los agentes sin tratar todavía: `kit.py sync` sobrescribió el lanzador
+`documentar.md` de RACS sin conflicto visible; `provenance.py` no encuentra el clon cuando su
+carpeta no se llama como el origen (APDI: `_staging/apdi_src`); `drift` en destinos que citan
+rutas del origen necesita `--root <clon>`.
 - Aplicar `kit.py sync` en los destinos y generar `docs/fuentes.md` + nav (Fase 0b y CIERRE del próximo `/documentar`, o a petición).
 - Commits en los 4 destinos (prompts + `sources.json`).
 - SharePoint de solo lectura sin OneDrive (`m365` + Graph, registro en Entra ID): aplazado.
