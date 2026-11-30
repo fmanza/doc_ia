@@ -1,7 +1,7 @@
 ---
 arquetipo: "1"
 fuentes:
-  mkdocs.yml: 28b6b25a031d
+  mkdocs.yml: b76b8aa87500
   mkdocs_hooks.py: e791e231c394
   scripts/build_docs_zip.py: 31c263daed12
   tests/test_build_docs_zip.py: 7ff11dbdb21d
@@ -11,7 +11,7 @@ fuentes:
   tests/test_zensical_compat.py: 7c7603b569d5
 decisiones:
   ../decisiones/buildzip_decisiones.md: b45d31436cf3
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # ZIP de Documentación Offline
 

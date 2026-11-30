@@ -1,10 +1,10 @@
 ---
 arquetipo: "1"
 fuentes:
-  scripts/doc_trace.py: ad7ce321340b
+  scripts/doc_trace.py: 1ba810758651
 decisiones:
   ../decisiones/doctrace_decisiones.md: 1cc61611500e
-revisado: 2026-11-18
+revisado: 2026-11-30
 ---
 # Trazabilidad entre Documentación y Código
 
@@ -150,6 +150,11 @@ criterios y el índice para agentes IA se ejecutan como operaciones independient
 
 ### Casos especiales
 
+- **Rutas excluidas de forma persistente** (`.ai/exclusions.toml`): sus cambios no cuentan
+  como pendientes en el baseline ni como cambios en el modo incremental (ver
+  [Exclusiones Persistentes de Orígenes](exclusions.md)). El baseline guarda además la URL del
+  repositorio sin credenciales, que usa la página [Fuentes y Destino](provenance.md).
+
 - **Página sin bloque de trazabilidad**: la comprobación la ignora (no es un fallo).
 - **Fecha de revisión**: si no se indica al sellar, se usa la fecha del día, de modo que dos
   sellados en días distintos producen bloques distintos aunque las fuentes no cambien ⚠️.
@@ -257,7 +262,7 @@ Verificación: `python -m pytest tests/test_doc_trace.py -q`.
     | AC-12 | `scripts/doc_trace.py::_cmd_llms` | ✅ |
     | AC-13 | `scripts/doc_trace.py::_parser` (`required=True`) | ✅ |
     | Modo incremental: baseline y cambios | `scripts/doc_trace.py::take_baseline`, `::write_baseline`, `::check_changes`, `::changed_files` | ✅ |
-    | Regla «Cita frente a mención» | `scripts/doc_trace.py::pages_citing`, `::_split_citations` | ✅ |
+    | Regla «Cita frente a mención» | `scripts/doc_trace.py::pages_citing`, `::split_citations` | ✅ |
     | Regla «Lo que genera la documentación no es un cambio» | `scripts/doc_trace.py::documentation_paths`, `::DOC_ARTIFACTS` | ✅ |
     | Regla «Ante la duda, sesión completa» | `scripts/doc_trace.py::check_changes`, `::_cmd_changes` (código 3) | ✅ |
     | Regla «El alcance se guarda con el baseline», AC-31 y AC-32 | `scripts/doc_trace.py::take_baseline`, `::write_baseline` (`rutas` solo si no es `.`), `::stored_paths` y `::_cmd_baseline` (alcance guardado sin `--path`, AC-36), `::check_changes` (alcance distinto → modo completo), `::changed_files` (`paths`), `::DEFAULT_PATHS` | ✅ |

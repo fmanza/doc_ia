@@ -67,7 +67,11 @@ Ejemplo de detención: "Campo 'Destino' vacío → preguntar: ¿escribo en `docs
   sobre esa copia — ver `document_project.prompt.md` § Fase 0-pre
 - **Versión vigente**: la indica el usuario; un documento reestructurado (otro nombre u otra
   ubicación) sustituye al anterior aunque su versión sea menor → `snapshot_sources.py replace`
-  (nunca se comparan versiones entre documentos distintos)
+  (nunca se comparan versiones entre documentos distintos); si el mismo contenido solo se ha
+  movido de carpeta → `snapshot_sources.py relocate` (conserva huellas; `sync --dry-run` sin cambios)
+- **Exclusiones persistentes**: lo que el usuario deja fuera «siempre» se registra con
+  `exclusions.py add <origen> "<patrón>" --reason "…"` (`.ai/exclusions.toml`); la Fase 1 las lista
+  y no lee ni cita rutas excluidas; se aplican en `sync`, `doc_trace` y `db_trace` hasta `remove`
 - **Credenciales en documentos fuente**: `scripts/redact_secrets.py` sobre `md/` antes de copiar a
   `_fuentes/` (Fase 0c, Paso 4b) y `--check` sobre `_fuentes/` antes del commit
 - Prioridad entre fuentes CÓDIGO > ESPECIFICACIÓN > MANUAL (NORMATIVA obliga; lo desplegado —BD,
@@ -374,6 +378,10 @@ _staging/
     - Alcance transversal: `baseline` con los mismos `--path` aplicados en el INVENTARIO
     - Antes del commit, `doc_trace.py --root <raíz destino> baseline --origin <origen>` por cada
       origen CÓDIGO; `git add` incluye `.ai/doc_state.json` (base del próximo modo incremental)
+    - Después del baseline, `provenance.py --root <raíz destino>` regenera `docs/fuentes.md`
+      («Fuentes y destino»: Usado en, Vigencia; en el nav desde la primera vez); las wikis en git
+      también reciben `baseline`; `git add` incluye la página y
+      `.ai/exclusions.toml` si existe
 
     - `<scope>` = nombre corto del origen (ej. `util_bbdd`, `mi_api`)
     - Conventional Commits: usar `docs:` para sesiones de documentación pura

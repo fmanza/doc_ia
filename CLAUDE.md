@@ -257,6 +257,9 @@ python scripts/kit.py sync --root <destino>   # Kit de documentación: .doc_ia/ 
 python scripts/kit.py check --root <destino>  # Comprueba el kit del destino (editado, desfasado, falta instancia)
 python scripts/snapshot_sources.py --root <destino> add <nombre> "<ruta|…_v{ver}.docx>"  # Fase 0-pre: declara origen
 python scripts/snapshot_sources.py --root <destino> sync [--dry-run]  # Copia a _staging/ + historial en .ai/sources.json
+python scripts/snapshot_sources.py --root <destino> relocate <nombre> "<nueva ruta>"  # Carpeta movida: conserva huellas
+python scripts/exclusions.py --root <destino> add <origen> "<patrón>" --reason "<motivo>"  # Exclusión persistente (.ai/exclusions.toml)
+python scripts/provenance.py --root <destino> [--check]  # Página «Fuentes y destino» (docs/fuentes.md), en el CIERRE
 python scripts/doc_trace.py --root <destino> baseline --origin <repo> --path <ruta>…  # Alcance transversal
 python scripts/convert_to_md.py <ruta>                            # Convierte a Markdown con docling (default) en <ruta>/md/
 python scripts/convert_to_md.py <ruta> --engine markitdown        # Convierte con markitdown (sin docling)

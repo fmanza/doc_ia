@@ -243,6 +243,18 @@ Fase 0-pre — Adquisición de orígenes (si algún origen no es una carpeta loc
                `_staging/<nombre>/`; después `sync` copia el documento nuevo y la Fase 0c lo
                convierte. Los `.md` antiguos de `_fuentes/<nombre>/` quedan huérfanos (Paso 5:
                listar y borrar con confirmación). El documento sustituido no se vuelve a declarar.
+           · Si el MISMO contenido se ha MOVIDO (carpeta trasladada a otra unidad, red u
+             OneDrive), no se sustituye: se reubica, conservando huellas e historial:
+               python <doc_ia>/scripts/snapshot_sources.py --root <raíz destino> relocate <nombre> "<nueva ruta o patrón {ver}>"
+             → evento «reubicado»; después `sync --dry-run` debe terminar sin cambios (si los
+               hay, el contenido cambió de verdad y se trata como una versión nueva).
+           · Exclusiones persistentes (`.ai/exclusions.toml`): cuando el usuario pide dejar
+             fuera una parte de un origen «siempre» (carpetas, páginas de wiki, ficheros,
+             tablas), registrarla con motivo — nunca como texto libre en el prompt de instancia:
+               python <doc_ia>/scripts/exclusions.py --root <raíz destino> add <nombre_origen|*> "<patrón>" --reason "<motivo>"
+             `sync`, `doc_trace baseline/changes` y `db_trace select` la aplican en todas las
+             sesiones hasta `exclusions.py remove`. El nombre del origen es el de
+             `.ai/sources.json`, el `--name` de `doc_trace` o el `--name` de `db_trace`.
          Salida: tabla | Origen | Forma | Ruta de trabajo (_staging/…) | Versión / Ref | Estado |
 Fase 0a — Clasificación de orígenes (solo con ≥2 orígenes, o si el único origen no es CÓDIGO):
          1. Para cada origen, detectar tipo por señales del sistema de ficheros, en este orden
@@ -460,6 +472,10 @@ Fase 0c — Conversión de documentos no legibles y uso de documentos pre-conver
          Nota: omitir esta fase solo si no existen ficheros binarios NI carpeta `md/` con
          contenido válido en el origen NI `_fuentes/` (o nombre no canónico) en el destino.
 Fase 1 — Inventariar y clasificar:
+         Exclusiones (siempre, antes de leer ningún origen):
+           python <doc_ia>/scripts/exclusions.py --root <raíz destino> list
+           → listarlas en el INVENTARIO; no leer, citar ni documentar rutas excluidas (tampoco
+             en el modo completo ni al copiar `_fuentes/`). Fichero inválido → detenerse.
          Modo incremental (por defecto si hay baseline) — antes de leer el origen, por cada
          origen CÓDIGO, desde la raíz del destino (carpeta con mkdocs.yml):
            python <doc_ia>/scripts/doc_trace.py --root <raíz destino> changes --origin <origen> [--name <nombre_origen>]
@@ -903,7 +919,9 @@ anonimiza o se excluye. `_staging/` no se versiona nunca.
     **Trazabilidad para la BD** (solo con origen BASE DE DATOS): regenerar
     `.ai/trace_map.toml` con `db_trace.py tracemap` (versionado): la próxima exportación de
     util_bbdd lo usa (`markdown.trace_map`) y publica en cada tabla su código y sus páginas.
-    **Baseline** (siempre, en ambos modos, antes del commit): por cada origen CÓDIGO,
+    **Baseline** (siempre, en ambos modos, antes del commit): por cada origen CÓDIGO y por cada
+    wiki en git (MANUAL clonado en `_staging/<wiki>`; así aparece en «Fuentes y destino» con
+    su commit, vigencia y páginas que la usan),
     `python <doc_ia>/scripts/doc_trace.py --root <raíz destino> baseline --origin <origen> [--name <nombre_origen>] [--path <ruta> …]`
     → `<raíz destino>/.ai/doc_state.json` (lo escribe la herramienta; nunca a mano) entra en el
     commit (`--path` con alcance transversal; queda guardado para el próximo `changes`).
@@ -911,6 +929,14 @@ anonimiza o se excluye. `_staging/` no se versiona nunca.
     `_staging/`); si `sync` registró un cambio de versión, citarlo en el cuerpo del commit
     (`Fuentes: manual v1.2.50 → v1.2.51`). Si avisa de cambios sin confirmar en el origen, indicarlo en RESUMEN: se volverán a
     revisar en la próxima sesión. Registrar el commit de cada origen en `00_CONTEXT_SNAPSHOT.md`.
+    **Fuentes y destino** (siempre, después del baseline, antes del commit):
+    `python <doc_ia>/scripts/provenance.py --root <raíz destino>` → `docs/fuentes.md` (página
+    generada: nunca a mano). Primera vez: añadirla al nav de `mkdocs.yml` (Fase 5) como
+    «Fuentes y destino», al final de la pestaña de inicio o de referencia. Publica rutas de
+    origen (UNC, OneDrive, locales) y URL de repositorios; quita credenciales y tokens de acceso.
+    Incluye por origen «Usado en» (páginas que lo citan como evidencia) y, para repositorios,
+    «Vigencia» (commits posteriores en el alcance según el worktree local): un origen con
+    «Ninguna página» o con ⚠️ se menciona en el RESUMEN.
 
 ## Ejemplo de entrada
 

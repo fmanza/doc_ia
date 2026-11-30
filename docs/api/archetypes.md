@@ -2,14 +2,14 @@
 arquetipo: "2"
 fuentes:
   .github/DOCUMENTATION_STANDARD.md: 19a66007b81d
-  .github/agents/documentation-generator.agent.md: c803b76cbce4
+  .github/agents/documentation-generator.agent.md: 22ca82e90e83
   .github/prompts/example_doc.prompt.md: 6041f616e0c3
   .github/prompts/user_manual_doc.prompt.md: 3ae26288bdb1
-  mkdocs.yml: 28b6b25a031d
+  mkdocs.yml: b76b8aa87500
   tests/test_docs_conformance.py: 7416646e6217
 decisiones:
   ../decisiones/archetypes_decisiones.md: 1a6976ff3ff3
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # archetypes
 

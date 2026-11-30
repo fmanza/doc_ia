@@ -2,12 +2,12 @@
 arquetipo: "1"
 fuentes:
   .github/DOCUMENTATION_STANDARD.md: 19a66007b81d
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
-  scripts/db_trace.py: 2df471e18403
-  scripts/snapshot_sources.py: f9dd29bea432
+  .github/prompts/document_project.prompt.md: f49e897e6d74
+  scripts/db_trace.py: 4daf87380360
+  scripts/snapshot_sources.py: de631e0dd279
 decisiones:
   ../decisiones/origins_decisiones.md: 2aa59f9fc5e0
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # Catálogo de Tipos de Origen
 

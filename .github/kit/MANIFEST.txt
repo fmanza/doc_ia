@@ -46,6 +46,8 @@ requirements.txt
 scripts/kit.py
 scripts/doc_trace.py
 scripts/snapshot_sources.py
+scripts/exclusions.py
+scripts/provenance.py
 scripts/web_captures.py
 scripts/redact_secrets.py
 scripts/db_trace.py

@@ -357,3 +357,52 @@ def test_cli_prints_version_arrow_on_non_utf8_console(tmp_path: Path) -> None:
     result = cli("sync")
     assert result.returncode == 1, result.stderr
     assert _manifest(dest)["manual"]["ficheros"]["Manual.docx"]["version"] == "1.1"  # type: ignore[index]
+
+
+# --- relocate: misma fuente, nueva ubicación (carpeta movida) ---
+
+
+def test_relocate_keeps_fingerprints_and_sync_finds_no_change(tmp_path: Path) -> None:
+    old, dest = tmp_path / "entrada" / "bbdd", tmp_path / "VG"
+    _write(old / "tables" / "a.md", "a")
+    _write(old / "b.md", "b")
+    _run(dest, "add", "bd", str(old))
+    assert _sync(dest) == 1
+    new = tmp_path / "SOCYAL 🔒 - Equipo" / "98. Documentación" / "bbdd"
+    _write(new / "tables" / "a.md", "a")
+    _write(new / "b.md", "b")
+    assert _run(dest, "relocate", "bd", str(new), "--date", DAY) == 0
+    entry = _manifest(dest)["bd"]
+    assert entry["origen"] == str(new)
+    assert entry["ficheros"]["b.md"]["origen"] == str(new / "b.md")  # type: ignore[index]
+    assert entry["historial"][-1] == {  # type: ignore[index]
+        "fecha": DAY,
+        "cambio": "reubicado",
+        "origen_anterior": str(old),
+        "origen": str(new),
+    }
+    assert _sync(dest) == 0  # mismas huellas: nada que copiar ni regenerar
+
+
+def test_relocate_then_sync_reports_real_changes(tmp_path: Path) -> None:
+    old, new, dest = tmp_path / "a", tmp_path / "b", tmp_path / "VG"
+    _write(old / "x.md", "1")
+    _run(dest, "add", "bd", str(old))
+    _sync(dest)
+    _write(new / "x.md", "2")
+    assert _run(dest, "relocate", "bd", str(new)) == 0
+    assert _sync(dest) == 1
+    assert [e["cambio"] for e in _manifest(dest)["bd"]["historial"]][-1] == "modificado"  # type: ignore[union-attr]
+
+
+def test_relocate_errors_exit_2(tmp_path: Path) -> None:
+    old, dest = tmp_path / "Manual_v{ver}.docx", tmp_path / "VG"
+    _write(tmp_path / "Manual_v1.0.docx")
+    _run(dest, "add", "m", str(old))
+    assert _run(dest, "relocate", "nada", str(old)) == 2  # no declarado
+    assert _run(dest, "relocate", "m", str(old)) == 2  # mismo origen
+    other = tmp_path / "otra"
+    assert _run(dest, "relocate", "m", str(other / "Manual_v{ver}.docx")) == 2  # no existe
+    _write(other / "Manual.docx")
+    assert _run(dest, "relocate", "m", str(other / "Manual.docx")) == 2  # cambia la forma
+    assert _manifest(dest)["m"]["origen"] == str(old)

@@ -15,7 +15,8 @@ Subcomandos:
                   Exit 0 sin cambios · 1 con cambios · 2 conflictos o error.
   check           Comprueba la copia del destino contra ``.doc_ia/kit.lock.json`` (ficheros
                   editados o ausentes) y, con ``--from``, contra doc_ia (desfasados). Avisa si
-                  faltan ``DOCUMENTAR.md`` o ``.ai/prompts/documentar.prompt.md``.
+                  faltan ``DOCUMENTAR.md`` o ``.ai/prompts/documentar.prompt.md`` y valida
+                  ``.ai/exclusions.toml`` si existe.
                   Exit 0 al día · 1 hallazgos · 2 error.
 
 Uso:
@@ -37,6 +38,19 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Any
+
+try:  # paquete (tests) o script suelto: scripts/ en sys.path también con «python -I»
+    from scripts.exclusions import FILE as EXCLUSIONS_FILE
+    from scripts.exclusions import ExclusionError, load_rules
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from exclusions import (  # type: ignore[no-redef,import-not-found,unused-ignore]
+        FILE as EXCLUSIONS_FILE,
+    )
+    from exclusions import (  # type: ignore[no-redef,import-not-found,unused-ignore]
+        ExclusionError,
+        load_rules,
+    )
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT_DIR = ".doc_ia"
@@ -250,6 +264,10 @@ def check(dest: Path, source: Path | None = None) -> Report:
     for rel in ("DOCUMENTAR.md", INSTANCE_PROMPT.as_posix()):
         if not (dest / rel).is_file():
             report.conflicts.append((rel, "falta (lo crea /documentar o el CIERRE)"))
+    try:
+        load_rules(dest)
+    except ExclusionError as exc:
+        report.conflicts.append((EXCLUSIONS_FILE.as_posix(), f"inválido: {exc}"))
     if source is not None:
         source = resolve_source(source)  # nunca la copia del propio destino
         shipped = managed_files(source, parse_manifest(source / MANIFEST))

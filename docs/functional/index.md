@@ -6,17 +6,17 @@ fuentes:
   docs/functional/build_docs_zip.md: 1360574168d3
   docs/functional/check_env.md: 15e6ca51e9e7
   docs/functional/convert_to_md.md: 7328fd37ca63
-  docs/functional/db_trace.md: a35b8bb8bdc3
-  docs/functional/doc_trace.md: 1db04cce15c5
-  docs/functional/document_project.md: f792b0a765c8
-  docs/functional/kit.md: 44d24d2a910e
+  docs/functional/db_trace.md: fba94d1e09e8
+  docs/functional/doc_trace.md: 13f5a92f1613
+  docs/functional/document_project.md: 92d65b9c9f6f
+  docs/functional/kit.md: f1ca64115005
   docs/functional/origin_types.md: 73f314558634
   docs/functional/redact_secrets.md: 0793e663901f
-  docs/functional/snapshot_sources.md: cba93bae6b53
+  docs/functional/snapshot_sources.md: a199f3497e83
   docs/functional/web_captures.md: 64bbe948d414
 decisiones:
   ../decisiones/sistema_decisiones.md: d03d67f5fae5
-revisado: 2026-11-18
+revisado: 2026-11-30
 ---
 # Mapa Funcional — doc_ia
 
@@ -30,8 +30,10 @@ y qué términos comparten. Cada capacidad enlaza a su página funcional detalla
 | Comprobar que el entorno tiene las herramientas necesarias | Tooling determinista | [Verificación de Entorno](check_env.md) | AC-01 – AC-06 | 6/6 |
 | Convertir documentos previos a Markdown para usarlos como contexto | Tooling determinista | [Conversión de Documentos a Markdown](convert_to_md.md) | AC-01 – AC-13 | 12/13 |
 | Empaquetar la documentación para consulta offline con verificación de integridad | Tooling determinista | [ZIP de Documentación Offline](build_docs_zip.md) | AC-01 – AC-15 | 14/15 |
-| Traer a una zona de trabajo local, con versión e historial, los documentos de origen que viven en carpetas de red, SharePoint sincronizado o carpetas de solo lectura | Tooling determinista | [Adquisición de Orígenes Documentales](snapshot_sources.md) | AC-01 – AC-19 | 19/19 |
+| Traer a una zona de trabajo local, con versión e historial, los documentos de origen que viven en carpetas de red, SharePoint sincronizado o carpetas de solo lectura | Tooling determinista | [Adquisición de Orígenes Documentales](snapshot_sources.md) | AC-01 – AC-20 | 20/20 |
 | Retirar las credenciales de los documentos convertidos antes de versionarlos en `_fuentes/` | Tooling determinista | [Redacción de Credenciales](redact_secrets.md) | AC-01 – AC-10 | 10/10 |
+| Dejar fuera de la documentación, en todas las sesiones y hasta que se retire, una parte de un origen (carpetas, páginas, ficheros, tablas) con su motivo | Tooling determinista | [Exclusiones Persistentes de Orígenes](exclusions.md) | AC-01 – AC-07 | 7/7 |
+| Publicar en cada destino una página con la procedencia de la documentación: rutas y URL de los orígenes, commit documentado, documentos con versión y huella, exclusiones y destino | Tooling determinista | [Fuentes y Destino](provenance.md) | AC-01 – AC-11 | 11/11 |
 | Llevar a cada destino la metodología, los lanzadores `/documentar` y una guía para relanzar su documentación sin abrir doc_ia | Tooling determinista | [Kit de Documentación en el Destino](kit.md) | AC-01 – AC-15 | 15/15 |
 | Incorporar el esquema real de la base de datos de un entorno, contrastarlo con el modelo del código y devolver a `util_bbdd` el mapa de páginas y código de cada tabla | Tooling determinista | [Trazabilidad con la Base de Datos](db_trace.md) | AC-01 – AC-19 | 19/19 |
 | Publicar en el manual de funcionamiento solo las capturas revisadas de la aplicación desplegada y comprobar que imágenes, registro y citas coinciden | Tooling determinista | [Capturas del Origen WEB](web_captures.md) | AC-01 – AC-11 | 11/11 |
@@ -113,8 +115,10 @@ acceso al repositorio y a una plataforma IA puede usar todas las capacidades.
     | Capacidad «Verificación de Entorno» y 6/6 tests | `docs/functional/check_env.md::§7` | ✅ |
     | Capacidad «Conversión a Markdown» y 12/13 tests | `docs/functional/convert_to_md.md::§7` | ✅ |
     | Capacidad «ZIP offline» y 14/15 tests | `docs/functional/build_docs_zip.md::§7` | ✅ |
-    | Capacidad «Adquisición de orígenes» y 19/19 tests | `docs/functional/snapshot_sources.md::§7` | ✅ |
+    | Capacidad «Adquisición de orígenes» y 20/20 tests | `docs/functional/snapshot_sources.md::§7` | ✅ |
     | Capacidad «Redacción de credenciales» y 10/10 tests | `docs/functional/redact_secrets.md::§7` | ✅ |
+    | Capacidad «Exclusiones persistentes» y 7/7 tests | `docs/functional/exclusions.md::§7` | ✅ |
+    | Capacidad «Fuentes y destino» y 11/11 tests | `docs/functional/provenance.md::§7` | ✅ |
     | Capacidad «Kit de documentación» y 15/15 tests | `docs/functional/kit.md::§7` | ✅ |
     | Capacidad «Trazabilidad con la Base de Datos» y 19/19 tests | `docs/functional/db_trace.md::§7` | ✅ |
     | Capacidad «Capturas del Origen WEB» y 11/11 tests | `docs/functional/web_captures.md::§7` | ✅ |

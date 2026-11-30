@@ -1,9 +1,9 @@
 ---
 arquetipo: "2"
 fuentes:
-  scripts/snapshot_sources.py: f9dd29bea432
-  tests/test_snapshot_sources.py: 5f8b5220c4a2
-revisado: 2026-11-10
+  scripts/snapshot_sources.py: de631e0dd279
+  tests/test_snapshot_sources.py: 02f024276615
+revisado: 2026-11-30
 ---
 # snapshot_sources
 
@@ -60,6 +60,7 @@ los ficheros ya convertidos.
 | `sha256` | `sha256(path) -> str` | SHA256 completo, lectura por bloques de 1 MiB | Hex de 64 caracteres |
 | `read_manifest` | `read_manifest(path) -> dict[str, Any]` | Lee `.ai/sources.json`; `{"fuentes": {}}` si no existe; `SnapshotError` si no es un objeto con `fuentes` | Manifiesto |
 | `write_manifest` | `write_manifest(path, data) -> None` | Escribe `{"doc_ia", "fuentes"}` con orígenes ordenados, sangría 2, UTF-8 y LF; crea `.ai/` | — |
+| `relocate_source` | `relocate_source(data, name, spec, today) -> str` | Cambia la ubicación de un origen cuyo contenido no cambia: exige la misma forma (`{ver}` o no), valida que resuelve, actualiza `origen` y el `origen` de cada fichero que sigue existiendo, conserva `ficheros` e `incluir` y añade `{fecha, cambio: "reubicado", origen_anterior, origen}` | origen anterior |
 | `replace_source` | `replace_source(data, name, spec, include, today) -> str` | Sustituye el origen de un nombre ya declarado por un documento reestructurado: valida que el nuevo resuelve, añade al historial `{fecha, cambio: "sustituido", origen_anterior, origen}`, vacía `ficheros` y quita `sincronizado`. Devuelve el origen anterior | origen anterior |
 | `declare` | `declare(data, name, spec, include) -> None` | Añade o actualiza `origen` e `incluir` de un origen conservando `ficheros` e `historial` | — |
 | `md_twin` | `md_twin(staging, rel) -> Path` | Ruta de la conversión Markdown de un fichero de `_staging/<nombre>/` | `Path` |
@@ -112,6 +113,11 @@ los ficheros ya convertidos.
 
 ### Errores y casos especiales
 
+- `relocate` con un nombre no declarado, con el mismo origen, con una ruta que no resuelve o
+  que cambia la forma del origen (`{ver}` ↔ fichero/carpeta) → `SnapshotError` (exit 2) sin
+  tocar el manifiesto.
+- `sync` aplica las exclusiones de `.ai/exclusions.toml` del origen: lo excluido no se copia y
+  lo ya copiado se da de baja; un fichero de exclusiones inválido es un error de ese origen.
 - `replace` con un nombre no declarado, con el mismo origen («usa `sync`») o con un documento
   nuevo que no resuelve → `SnapshotError` (exit 2) sin tocar la declaración ni `_staging/`.
 
@@ -139,7 +145,7 @@ los ficheros ya convertidos.
 | `SKIP_DIRS`, `SKIP_FILES`, `_skipped` | Omisión de salida de conversión, control de versiones, bloqueos de Office y metadatos |
 | `_invalidate`, `md_twin` | Borrado del binario y de su `.md` en `_staging/` antes de copiar o al dar de baja |
 | `_doc_ia_version` | Versión de doc_ia leída de su `pyproject.toml` (no del destino) para el manifiesto |
-| `_cmd_add`, `_cmd_replace`, `_cmd_sync`, `_cmd_list`, `_parser`, `_manifest_path` | Capa CLI: argumentos, mensajes `[snapshot]` y códigos de salida |
+| `_cmd_add`, `_cmd_replace`, `_cmd_relocate`, `_cmd_sync`, `_cmd_list`, `_parser`, `_manifest_path` | Capa CLI: argumentos, mensajes `[snapshot]` y códigos de salida |
 
 ## 4. Dependencias y Requisitos
 
@@ -160,6 +166,7 @@ los ficheros ya convertidos.
 | Test | Qué verifica | Tipo |
 |---|---|---|
 | `test_version_key_compares_numerically` (1) | Orden numérico por tramos | unitario |
+| `test_relocate_keeps_fingerprints_and_sync_finds_no_change`, `test_relocate_then_sync_reports_real_changes`, `test_relocate_errors_exit_2` | Reubicación sin perder huellas, cambio real tras reubicar y errores | integración |
 | `test_replace_switches_source_even_with_lower_version`, `test_replace_keeps_previous_history`, `test_replace_with_missing_document_keeps_old_declaration`, `test_replace_errors_exit_2` (2 casos), `test_list_tolerates_replaced_history` | Sustitución por documento reestructurado con versión menor, historial, documento inexistente, errores y `list` tras sustituir | integración |
 | `test_stable_name_strips_version_and_separator` (4 casos), `test_stable_name_without_stem_is_an_error` (1) | Nombre estable con `_v`, espacio, `-V` y versión inicial; patrón sin nombre útil | unitario |
 | `test_resolve_versioned_picks_highest_version`, `test_resolve_versioned_without_match_is_an_error` (2) | Versión más alta, otra extensión ignorada y patrón sin coincidencias | unitario |

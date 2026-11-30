@@ -1,11 +1,11 @@
 ---
 arquetipo: ""
 fuentes:
-  .github/kit/MANIFEST.txt: ba84851d379a
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
-  scripts/db_trace.py: 2df471e18403
+  .github/kit/MANIFEST.txt: a249e53596e2
+  .github/prompts/document_project.prompt.md: f49e897e6d74
+  scripts/db_trace.py: 4daf87380360
   tests/test_db_trace.py: ac4e474ecfd7
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # db_trace
 
@@ -98,7 +98,7 @@ salida de `git -c core.quotepath=off ls-files -z`.
 | `tracemap --catalog` / `--docs` / `--output` | `Path` | Catálogo, `docs/` del destino y fichero TOML | Obligatorios |
 | `tracemap --origin` | `Path` | Repositorio del código | Opcional; si `git ls-files` falla, sin código |
 | `tracemap --entities` | `Path` | `entities.xml` para nombres de entidad y código | Opcional |
-| `--include` | glob (repetible) | Patrones de nombre del alcance | En `select`, `compare`, `changes` y `tracemap`; sin él, todos los objetos |
+| `--include` | glob (repetible) | Patrones de nombre del alcance | En `select`, `compare`, `changes` y `tracemap`; sin él, todos los objetos. En `select` se restan las exclusiones persistentes de `--name` (`.ai/exclusions.toml` de `--root`) |
 
 Campos del catálogo que lee el script, por objeto: `id` (`<tipo>:<ESQUEMA>.<NOMBRE>`), `kind`
 (`table`, `view`, `procedure`, `function`), `name`, `path` (relativa a `docs/` de la

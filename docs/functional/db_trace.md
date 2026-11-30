@@ -1,11 +1,11 @@
 ---
 arquetipo: ""
 fuentes:
-  .claude/commands/document-project.md: bcf7a03630c4
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
-  scripts/db_trace.py: 2df471e18403
+  .claude/commands/document-project.md: 2ce1b9417964
+  .github/prompts/document_project.prompt.md: f49e897e6d74
+  scripts/db_trace.py: 4daf87380360
   tests/test_db_trace.py: ac4e474ecfd7
-revisado: 2026-11-13
+revisado: 2026-11-30
 ---
 # Trazabilidad con la Base de Datos
 
@@ -156,6 +156,9 @@ documentación.
   citan cada objeto.
 
 ### Casos especiales
+
+- **Objetos excluidos de forma persistente** (`.ai/exclusions.toml`, origen = `--name`): no se
+  importan aunque encajen en el alcance (ver [Exclusiones Persistentes de Orígenes](exclusions.md)).
 
 - **Vistas**: se comparan columnas y nulabilidad, pero no claves ajenas, que las vistas no
   tienen.

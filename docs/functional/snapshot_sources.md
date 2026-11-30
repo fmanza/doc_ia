@@ -1,9 +1,9 @@
 ---
 arquetipo: "1"
 fuentes:
-  scripts/snapshot_sources.py: f9dd29bea432
-  tests/test_snapshot_sources.py: 5f8b5220c4a2
-revisado: 2026-11-10
+  scripts/snapshot_sources.py: de631e0dd279
+  tests/test_snapshot_sources.py: 02f024276615
+revisado: 2026-11-30
 ---
 # Adquisición de Orígenes Documentales
 
@@ -141,6 +141,14 @@ con un resultado distinto según haya habido cambios o no.
 
 ### Casos especiales
 
+- **Carpeta movida sin cambiar su contenido**: se **reubica** el origen (`relocate`): apunta a
+  la nueva ubicación, conserva las huellas y el historial anota «reubicado» con la ubicación
+  anterior; la siguiente sincronización solo informa de lo que haya cambiado de verdad. Con
+  `replace`, en cambio, todo volvería a copiarse como alta.
+- **Exclusiones persistentes**: los ficheros que encajan en `.ai/exclusions.toml` para ese
+  origen no se copian y, si ya estaban, se dan de baja (ver
+  [Exclusiones Persistentes de Orígenes](exclusions.md)).
+
 - **Versión nueva de un manual**: la copia conserva su ruta, se informa el paso de una
   versión a otra y el registro anota la versión anterior.
 - **Copia borrada a mano en la zona de trabajo**: la siguiente sincronización la repone como
@@ -179,6 +187,7 @@ con un resultado distinto según haya habido cambios o no.
 | AC-17 | Un origen sustituido | Se listan los orígenes | Aparece el origen nuevo | `tests/test_snapshot_sources.py::test_list_tolerates_replaced_history` |
 | AC-18 | Un nombre de origen `.` o `..` | Se declara | Resultado 2 y no se escribe el registro | `tests/test_snapshot_sources.py::test_add_rejects_names_that_leave_staging` |
 | AC-19 | Un registro editado a mano con el nombre `..` | Se sustituye o se sincroniza | Resultado 2 y la raíz del destino queda intacta | `tests/test_snapshot_sources.py::test_hand_edited_manifest_name_never_deletes_the_destination` |
+| AC-20 | Un origen sincronizado cuya carpeta se ha movido (ruta con 🔒 y acentos) | Se reubica y se sincroniza | El origen y cada fichero apuntan a la nueva ruta, el historial anota «reubicado» y la sincronización no informa cambios; si el contenido cambió, sí; nombre no declarado, mismo origen, ruta inexistente o cambio de forma → resultado 2 | `tests/test_snapshot_sources.py::test_relocate_keeps_fingerprints_and_sync_finds_no_change`, `tests/test_snapshot_sources.py::test_relocate_then_sync_reports_real_changes`, `tests/test_snapshot_sources.py::test_relocate_errors_exit_2` |
 
 Verificación: `python -m pytest tests/test_snapshot_sources.py -q`.
 
@@ -219,4 +228,5 @@ Verificación: `python -m pytest tests/test_snapshot_sources.py -q`.
     | Sustituir y regla «La versión vigente la indica el usuario» | `scripts/snapshot_sources.py::replace_source`, `::_cmd_replace` | ✅ |
     | Repositorios remotos y SharePoint fuera de la herramienta | `scripts/snapshot_sources.py` (docstring del módulo) | ✅ |
     | Regla «Nombre dentro de la zona de trabajo» | `scripts/snapshot_sources.py::NAME_RE`, `::declare`, `::read_manifest` | ✅ |
-    | AC-01 – AC-19 | `tests/test_snapshot_sources.py` | ✅ |
+    | Reubicar y exclusiones | `scripts/snapshot_sources.py::relocate_source`, `::_cmd_relocate`, `::sync_source` | ✅ |
+    | AC-01 – AC-20 | `tests/test_snapshot_sources.py` | ✅ |

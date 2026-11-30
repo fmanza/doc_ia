@@ -1,10 +1,10 @@
 ---
 arquetipo: "1"
 fuentes:
-  .github/prompts/document_project.prompt.md: 9ebb31d05a58
+  .github/prompts/document_project.prompt.md: f49e897e6d74
   scripts/redact_secrets.py: 374cea424533
   tests/test_redact_secrets.py: dc52d1e3c270
-revisado: 2026-11-18
+revisado: 2026-11-30
 ---
 # Redacción de Credenciales
 
